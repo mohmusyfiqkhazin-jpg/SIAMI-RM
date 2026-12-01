@@ -1,0 +1,11 @@
+{
+  "name": "SI-AMI Perguruan Tinggi",
+  "description": "Sistem Informasi Audit Mutu Internal untuk digitalisasi siklus penjaminan mutu (PPEPP) di Perguruan Tinggi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "Audit Management",
+    "Evaluation Forms",
+    "Real-time Dashboard",
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

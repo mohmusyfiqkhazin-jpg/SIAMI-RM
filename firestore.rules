@@ -1,0 +1,376 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'mohmusyfiqkhazin@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOfficialDivision(unit) {
+      return unit is string && unit in [
+        'Ketua',
+        'LPM',
+        'LPPM',
+        'Bagian Akademik',
+        'Bagian Umum (Keuangan, Sarpras & SDM)',
+        'Bagian Kemahasiswaan',
+        'Administrasi',
+        'Kepesantrenan'
+      ];
+    }
+
+    function hasUserProfile() {
+      return isVerifiedUser() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function currentUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isApprovedDivisionUser() {
+      return hasUserProfile() &&
+        currentUserData().role == 'AUDITEE' &&
+        ('unitId' in currentUserData()) &&
+        isOfficialDivision(currentUserData().unitId);
+    }
+
+    function userDivision() {
+      return currentUserData().unitId;
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['name', 'email', 'role']) &&
+        data.keys().hasOnly(['name', 'email', 'role', 'unitId', 'inviteId']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role is string && data.role.size() <= 20 && data.role in ['ADMIN', 'AUDITOR', 'AUDITEE', 'PIMPINAN'] &&
+        (!('unitId' in data) || (data.unitId is string && data.unitId.size() <= 64)) &&
+        (!('inviteId' in data) || isValidId(data.inviteId));
+    }
+
+    function isValidUnitAssignment(data) {
+      return data.keys().hasAll(['email', 'displayName', 'assignedUnit', 'role', 'isActive', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'assignedUnit', 'role', 'isActive', 'updatedBy', 'updatedAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.assignedUnit is string && data.assignedUnit.size() <= 64 && isOfficialDivision(data.assignedUnit) &&
+        data.role is string && data.role.size() <= 20 && data.role in ['ADMIN', 'AUDITEE'] &&
+        data.isActive is bool &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAdminMarker(data) {
+      return data.keys().hasAll(['email']) &&
+        data.keys().hasOnly(['email', 'grantedAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        (!('grantedAt' in data) || (data.grantedAt is timestamp && data.grantedAt == request.time));
+    }
+
+    function isValidAuditSession(data) {
+      return data.keys().hasAll([
+          'orgId', 'instrumentId', 'tahunAkademik', 'tanggalAudit',
+          'ketuaAuditor', 'anggotaAuditor', 'kaprodiAuditee', 'statusDokumen',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orgId', 'instrumentId', 'tahunAkademik', 'tanggalAudit',
+          'ketuaAuditor', 'anggotaAuditor', 'kaprodiAuditee', 'statusDokumen',
+          'cycleId', 'isActiveCycle', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.orgId is string && data.orgId.size() <= 20 && data.orgId == 'STAIIS' &&
+        data.instrumentId is string && data.instrumentId.size() <= 20 && data.instrumentId in ['IAPT', 'IAPTS', 'LAMDIK_PBA'] &&
+        data.tahunAkademik is string && data.tahunAkademik.size() >= 1 && data.tahunAkademik.size() <= 120 &&
+        data.tanggalAudit is string && data.tanggalAudit.size() >= 4 && data.tanggalAudit.size() <= 30 &&
+        data.ketuaAuditor is string && data.ketuaAuditor.size() >= 1 && data.ketuaAuditor.size() <= 150 &&
+        data.anggotaAuditor is string && data.anggotaAuditor.size() <= 250 &&
+        data.kaprodiAuditee is string && data.kaprodiAuditee.size() >= 1 && data.kaprodiAuditee.size() <= 150 &&
+        data.statusDokumen is string && data.statusDokumen.size() <= 60 && data.statusDokumen in [
+          'Draft Desk Evaluation',
+          'Verifikasi Lapangan (AMI)',
+          'Finalisasi Bahan RTM',
+          'Disahkan RTM'
+        ] &&
+        (!('cycleId' in data) || (data.cycleId is string && data.cycleId.size() >= 1 && data.cycleId.size() <= 64 && data.cycleId.matches('^[a-zA-Z0-9_\\-]+$'))) &&
+        (!('isActiveCycle' in data) || data.isActiveCycle is bool) &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAuditItem(data) {
+      return data.keys().hasAll([
+          'orgId', 'instrumentId', 'code', 'groupId', 'groupName',
+          'indikatorNo', 'indikatorJudul', 'aspek', 'sumberData', 'sasaran',
+          'targetTerakreditasi', 'targetUnggul', 'status', 'realisasi',
+          'evidenceLink', 'catatanRtl', 'pic', 'targetWaktu', 'statusRtl',
+          'isCustom', 'sortOrder', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orgId', 'instrumentId', 'code', 'groupId', 'groupName',
+          'indikatorNo', 'indikatorJudul', 'aspek', 'sumberData', 'sasaran',
+          'targetTerakreditasi', 'targetUnggul', 'targetSiklus',
+          'persentaseTargetAkhir', 'pencapaianTargetAkhir', 'keputusanRtm',
+          'status', 'realisasi',
+          'evidenceLink', 'catatanRtl', 'pic', 'targetWaktu', 'statusRtl',
+          'isCustom', 'sortOrder', 'cycleId', 'isAudited', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.orgId is string && data.orgId.size() <= 20 && data.orgId == 'STAIIS' &&
+        data.instrumentId is string && data.instrumentId.size() <= 20 && data.instrumentId in ['IAPT', 'IAPTS', 'LAMDIK_PBA'] &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 64 && data.code.matches('^[a-zA-Z0-9._\\-]+$') &&
+        data.groupId is string && data.groupId.size() >= 1 && data.groupId.size() <= 100 &&
+        data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 200 &&
+        data.indikatorNo is number &&
+        data.indikatorJudul is string && data.indikatorJudul.size() <= 500 &&
+        data.aspek is string && data.aspek.size() >= 1 && data.aspek.size() <= 2000 &&
+        data.sumberData is string && data.sumberData.size() <= 1000 &&
+        data.sasaran is string && data.sasaran.size() <= 40 && data.sasaran in ['Masukan', 'Proses', 'Luaran/Capaian', 'Dampak', 'Umum'] &&
+        data.targetTerakreditasi is string && data.targetTerakreditasi.size() <= 1000 &&
+        data.targetUnggul is string && data.targetUnggul.size() <= 1000 &&
+        (!('targetSiklus' in data) || (data.targetSiklus is string && data.targetSiklus.size() <= 1000)) &&
+        (!('persentaseTargetAkhir' in data) || (data.persentaseTargetAkhir is number && data.persentaseTargetAkhir >= 0 && data.persentaseTargetAkhir <= 100)) &&
+        (!('pencapaianTargetAkhir' in data) || (data.pencapaianTargetAkhir is string && data.pencapaianTargetAkhir.size() <= 20 && data.pencapaianTargetAkhir in ['', 'TERCAPAI', 'BELUM'])) &&
+        (!('keputusanRtm' in data) || (data.keputusanRtm is string && data.keputusanRtm.size() <= 40 && data.keputusanRtm in ['', 'DIPERTAHANKAN', 'DITINGKATKAN', 'TINDAK_LANJUT_PEMENUHAN'])) &&
+        (
+          (!('pencapaianTargetAkhir' in data) && !('keputusanRtm' in data)) ||
+          (
+            ('pencapaianTargetAkhir' in data) && ('keputusanRtm' in data) && (
+              (data.pencapaianTargetAkhir == '' && data.keputusanRtm == '') ||
+              (data.pencapaianTargetAkhir == 'TERCAPAI' && data.keputusanRtm in ['DIPERTAHANKAN', 'DITINGKATKAN']) ||
+              (data.pencapaianTargetAkhir == 'BELUM' && data.keputusanRtm == 'TINDAK_LANJUT_PEMENUHAN')
+            )
+          )
+        ) &&
+        data.status is string && data.status.size() <= 60 && data.status in [
+          '',
+          'Tidak mencapai target',
+          'mencapai target terakreditasi',
+          'mencapai target unggul',
+          'melampaui target unggul'
+        ] &&
+        data.realisasi is string && data.realisasi.size() <= 4000 &&
+        data.evidenceLink is string && data.evidenceLink.size() <= 1000 &&
+        data.catatanRtl is string && data.catatanRtl.size() <= 4000 &&
+        data.pic is string && data.pic.size() <= 200 &&
+        data.targetWaktu is string && data.targetWaktu.size() <= 30 &&
+        data.statusRtl is string && data.statusRtl.size() <= 40 && data.statusRtl in ['Belum Mulai', 'Dalam Proses', 'Selesai / Berjalan'] &&
+        data.isCustom is bool &&
+        data.sortOrder is number &&
+        (!('cycleId' in data) || (data.cycleId is string && data.cycleId.size() >= 1 && data.cycleId.size() <= 64 && data.cycleId.matches('^[a-zA-Z0-9_\\-]+$'))) &&
+        (!('isAudited' in data) || data.isAudited is bool) &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidRiskItem(data) {
+      return data.keys().hasAll([
+          'orgId', 'instrumentId', 'cycleId', 'kodeRisiko', 'indikatorTerkait',
+          'unitKerja', 'riskOwner', 'pernyataanRisiko', 'penyebabRisiko', 'dampakRisiko',
+          'kemungkinan', 'dampak', 'rencanaMitigasi', 'kemungkinanResidual', 'dampakResidual',
+          'pic', 'targetWaktu', 'statusMitigasi', 'isCustom', 'sortOrder',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orgId', 'instrumentId', 'cycleId', 'kodeRisiko', 'indikatorTerkait',
+          'kategoriRisiko', 'sptTerdampak',
+          'unitKerja', 'riskOwner', 'pernyataanRisiko', 'penyebabRisiko', 'dampakRisiko',
+          'pengendalianEksisting',
+          'kemungkinan', 'dampak', 'rencanaMitigasi', 'kemungkinanResidual', 'dampakResidual',
+          'pic', 'targetWaktu', 'statusMitigasi', 'isCustom', 'sortOrder',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.orgId is string && data.orgId.size() <= 20 && data.orgId == 'STAIIS' &&
+        data.instrumentId is string && data.instrumentId.size() <= 20 && data.instrumentId in ['IAPT', 'IAPTS', 'LAMDIK_PBA'] &&
+        data.cycleId is string && data.cycleId.size() >= 1 && data.cycleId.size() <= 64 && data.cycleId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.kodeRisiko is string && data.kodeRisiko.size() >= 1 && data.kodeRisiko.size() <= 64 && data.kodeRisiko.matches('^[a-zA-Z0-9._\\-]+$') &&
+        data.indikatorTerkait is string && data.indikatorTerkait.size() <= 64 &&
+        (!('kategoriRisiko' in data) || (data.kategoriRisiko is string && data.kategoriRisiko.size() <= 120)) &&
+        (!('sptTerdampak' in data) || (data.sptTerdampak is string && data.sptTerdampak.size() <= 200)) &&
+        data.unitKerja is string && data.unitKerja.size() >= 1 && data.unitKerja.size() <= 150 &&
+        data.riskOwner is string && data.riskOwner.size() >= 1 && data.riskOwner.size() <= 150 &&
+        data.pernyataanRisiko is string && data.pernyataanRisiko.size() >= 1 && data.pernyataanRisiko.size() <= 1000 &&
+        data.penyebabRisiko is string && data.penyebabRisiko.size() <= 1000 &&
+        data.dampakRisiko is string && data.dampakRisiko.size() <= 1000 &&
+        (!('pengendalianEksisting' in data) || (data.pengendalianEksisting is string && data.pengendalianEksisting.size() <= 2000)) &&
+        data.kemungkinan is number && data.kemungkinan >= 1 && data.kemungkinan <= 5 &&
+        data.dampak is number && data.dampak >= 1 && data.dampak <= 5 &&
+        data.rencanaMitigasi is string && data.rencanaMitigasi.size() <= 2000 &&
+        data.kemungkinanResidual is number && data.kemungkinanResidual >= 1 && data.kemungkinanResidual <= 5 &&
+        data.dampakResidual is number && data.dampakResidual >= 1 && data.dampakResidual <= 5 &&
+        data.pic is string && data.pic.size() <= 200 &&
+        data.targetWaktu is string && data.targetWaktu.size() <= 30 &&
+        data.statusMitigasi is string && data.statusMitigasi.size() <= 40 && data.statusMitigasi in ['Belum Dimitigasi', 'Dalam Mitigasi', 'Terkendali'] &&
+        data.isCustom is bool &&
+        data.sortOrder is number &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // --- COLLECTION RULES ---
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId &&
+        isValidUser(incoming()) && (
+          isBootstrappedAdmin() ||
+          (incoming().role == 'AUDITEE' && ('unitId' in incoming()) && incoming().unitId == 'PENDING' && !('inviteId' in incoming())) ||
+          (
+            ('inviteId' in incoming()) &&
+            isValidId(incoming().inviteId) &&
+            exists(/databases/$(database)/documents/unitAssignments/$(incoming().inviteId)) &&
+            get(/databases/$(database)/documents/unitAssignments/$(incoming().inviteId)).data.isActive == true &&
+            get(/databases/$(database)/documents/unitAssignments/$(incoming().inviteId)).data.email == request.auth.token.email.lower() &&
+            incoming().role == 'AUDITEE' &&
+            ('unitId' in incoming()) &&
+            incoming().unitId == get(/databases/$(database)/documents/unitAssignments/$(incoming().inviteId)).data.assignedUnit
+          )
+        );
+      allow update: if isVerifiedUser() && isValidId(userId) &&
+        isValidUser(incoming()) && (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().email == existing().email &&
+            ((!('unitId' in incoming()) && !('unitId' in existing())) || (('unitId' in incoming()) && ('unitId' in existing()) && incoming().unitId == existing().unitId)) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /unitAssignments/{assignmentId} {
+      allow get: if isVerifiedUser() && isValidId(assignmentId) && (
+        isAdmin() ||
+        existing().email == request.auth.token.email.lower()
+      );
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(assignmentId) && isValidUnitAssignment(incoming());
+      allow update: if isAdmin() && isValidId(assignmentId) && isValidUnitAssignment(incoming());
+      allow delete: if isAdmin() && isValidId(assignmentId);
+    }
+
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdminMarker(incoming());
+      allow update: if isAdmin() && isValidId(userId) && isValidAdminMarker(incoming());
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /auditSessions/{sessionId} {
+      allow get: if isValidId(sessionId) && existing().orgId == 'STAIIS' && (isAdmin() || isApprovedDivisionUser());
+      allow list: if resource.data.orgId == 'STAIIS' && (isAdmin() || isApprovedDivisionUser());
+      allow create: if isAdmin() && isValidId(sessionId) && isValidAuditSession(incoming());
+      allow update: if isAdmin() && isValidId(sessionId) && isValidAuditSession(incoming());
+      allow delete: if isAdmin() && isValidId(sessionId);
+    }
+
+    match /auditItems/{itemId} {
+      allow get: if isValidId(itemId) && existing().orgId == 'STAIIS' && (
+        isAdmin() ||
+        (
+          isApprovedDivisionUser() &&
+          existing().pic == userDivision() &&
+          (!('cycleId' in existing()) || existing().cycleId != 'BANK_DATA')
+        )
+      );
+      allow list: if resource.data.orgId == 'STAIIS' && (
+        isAdmin() ||
+        (
+          isApprovedDivisionUser() &&
+          resource.data.pic == userDivision()
+        )
+      );
+      allow create: if isAdmin() && isValidId(itemId) && isValidAuditItem(incoming());
+      allow update: if isValidId(itemId) && isValidAuditItem(incoming()) && (
+        isAdmin() ||
+        (
+          isApprovedDivisionUser() &&
+          existing().orgId == 'STAIIS' &&
+          existing().pic == userDivision() &&
+          (!('cycleId' in existing()) || existing().cycleId != 'BANK_DATA') &&
+          incoming().orgId == existing().orgId &&
+          incoming().instrumentId == existing().instrumentId &&
+          incoming().code == existing().code &&
+          incoming().pic == existing().pic &&
+          incoming().isCustom == existing().isCustom &&
+          (
+            (!('cycleId' in existing()) && !('cycleId' in incoming())) ||
+            (('cycleId' in existing()) && ('cycleId' in incoming()) && incoming().cycleId == existing().cycleId)
+          ) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'realisasi', 'evidenceLink', 'status',
+            'catatanRtl', 'targetWaktu', 'statusRtl',
+            'updatedBy', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /riskItems/{riskId} {
+      allow get: if isValidId(riskId) && existing().orgId == 'STAIIS' && (
+        isAdmin() ||
+        (isApprovedDivisionUser() && existing().pic == userDivision())
+      );
+      allow list: if resource.data.orgId == 'STAIIS' && (
+        isAdmin() ||
+        (isApprovedDivisionUser() && resource.data.pic == userDivision())
+      );
+      allow create: if isAdmin() && isValidId(riskId) && isValidRiskItem(incoming());
+      allow update: if isValidId(riskId) && isValidRiskItem(incoming()) && (
+        isAdmin() ||
+        (
+          isApprovedDivisionUser() &&
+          existing().orgId == 'STAIIS' &&
+          existing().pic == userDivision() &&
+          incoming().orgId == existing().orgId &&
+          incoming().instrumentId == existing().instrumentId &&
+          incoming().cycleId == existing().cycleId &&
+          incoming().kodeRisiko == existing().kodeRisiko &&
+          incoming().pic == existing().pic &&
+          incoming().isCustom == existing().isCustom &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'penyebabRisiko', 'dampakRisiko', 'pengendalianEksisting',
+            'rencanaMitigasi', 'targetWaktu', 'statusMitigasi',
+            'updatedBy', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isAdmin() && isValidId(riskId);
+    }
+  }
+}

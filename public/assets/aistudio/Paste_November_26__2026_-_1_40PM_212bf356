@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard AMI & Lembar Kerja Audit Prodi PBA (LAMDIK IAPSK 3.0) — STAI Imam Syafi'i Cianjur</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & Amiri (Arabic calligraphy accent) -->
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            brand: {
+              950: '#042f2e',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+              600: '#059669',
+              500: '#10b981',
+              100: '#d1fae5',
+              50: '#ecfdf5',
+            },
+            gold: {
+              600: '#b45309',
+              500: '#d97706',
+              400: '#f59e0b',
+              100: '#fef3c7',
+              50: '#fffbeb',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+    }
+    /* Custom scrollbar for wide audit tables */
+    .table-container::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-container::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .table-container::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .table-container::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Status Select Styling */
+    .status-melampaui {
+      background-color: #d1fae5 !important;
+      color: #065f46 !important;
+      border-color: #34d399 !important;
+      font-weight: 600;
+    }
+    .status-unggul {
+      background-color: #dbeafe !important;
+      color: #1e40af !important;
+      border-color: #60a5fa !important;
+      font-weight: 600;
+    }
+    .status-terakreditasi {
+      background-color: #fef3c7 !important;
+      color: #92400e !important;
+      border-color: #fbbf24 !important;
+      font-weight: 600;
+    }
+    .status-tidak {
+      background-color: #fee2e2 !important;
+      color: #991b1b !important;
+      border-color: #f87171 !important;
+      font-weight: 600;
+    }
+
+    /* Print Styling for Official Berita Acara & RTM */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        font-size: 11px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .card-shadow {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .table-container {
+        overflow: visible !important;
+      }
+      input, textarea, select {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        resize: none !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- Top Institutional Banner & Header -->
+  <header class="bg-gradient-to-r from-brand-950 via-brand-900 to-brand-800 text-white shadow-lg border-b-4 border-gold-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Left Title -->
+        <div class="flex items-start gap-4">
+          <div class="w-14 h-14 rounded-xl bg-white/10 backdrop-blur border border-white/20 flex flex-col items-center justify-center shrink-0 text-gold-400 shadow-inner">
+            <i class="fa-solid fa-award text-2xl"></i>
+            <span class="text-[9px] font-bold tracking-wider uppercase mt-0.5 text-white">LPM</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gold-500/20 text-gold-300 border border-gold-400/30">
+                Instrumen LAMDIK IAPSK 3.0 (Buku 3 &amp; Buku 4)
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-emerald-100">
+                Sistem AMI &amp; PPEPP STAIIS
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Dashboard AMI &amp; Lembar Kerja Audit — Prodi S1 Pendidikan Bahasa Arab (PBA)
+            </h1>
+            <p class="text-xs sm:text-sm text-emerald-100/90 mt-0.5 flex flex-wrap items-center gap-2">
+              <span>Lembaga Penjaminan Mutu (LPM) STAI Imam Syafi'i Cianjur</span>
+              <span class="text-gold-400">•</span>
+              <span class="arabic-text text-base text-gold-300 font-bold">جامعة الإمام الشافعي - قسم تعليم اللغة العربية</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Quick Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="saveAllData(true)" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 border border-emerald-400/30">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Data
+          </button>
+          <button onclick="exportToCSV()" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5 border border-white/20">
+            <i class="fa-solid fa-file-csv text-emerald-300"></i> Export Excel/CSV
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-gold-600 hover:bg-gold-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-print"></i> Cetak Berita Acara &amp; RTL
+          </button>
+          <button onclick="openResetModal()" class="px-3 py-2 rounded-lg bg-red-950/60 hover:bg-red-900/80 text-red-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 border border-red-400/20" title="Reset ke Data Awal">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Audit Metadata Bar -->
+      <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+        <div class="bg-white/10 rounded-lg p-2.5 border border-white/10">
+          <label class="block text-emerald-200 font-medium mb-1">Tahun Akademik / Siklus</label>
+          <input type="text" id="meta-tahun" onchange="updateMeta()" class="w-full bg-brand-950/60 text-white rounded px-2 py-1 border border-white/20 focus:outline-none focus:border-gold-400 font-semibold" value="2025/2026 (Siklus AMI V)" />
+        </div>
+        <div class="bg-white/10 rounded-lg p-2.5 border border-white/10">
+          <label class="block text-emerald-200 font-medium mb-1">Tanggal Audit Lapangan</label>
+          <input type="date" id="meta-tanggal" onchange="updateMeta()" class="w-full bg-brand-950/60 text-white rounded px-2 py-1 border border-white/20 focus:outline-none focus:border-gold-400 font-semibold" value="2026-11-26" />
+        </div>
+        <div class="bg-white/10 rounded-lg p-2.5 border border-white/10">
+          <label class="block text-emerald-200 font-medium mb-1">Ketua Tim Auditor Internal</label>
+          <input type="text" id="meta-ketua-auditor" onchange="updateMeta()" class="w-full bg-brand-950/60 text-white rounded px-2 py-1 border border-white/20 focus:outline-none focus:border-gold-400 font-semibold" value="Musyfiq Amrullah, Lc., M.Si." />
+        </div>
+        <div class="bg-white/10 rounded-lg p-2.5 border border-white/10">
+          <label class="block text-emerald-200 font-medium mb-1">Anggota Tim Auditor</label>
+          <input type="text" id="meta-anggota-auditor" onchange="updateMeta()" class="w-full bg-brand-950/60 text-white rounded px-2 py-1 border border-white/20 focus:outline-none focus:border-gold-400 font-semibold" value="Tim Auditor LPM STAIIS" />
+        </div>
+        <div class="bg-white/10 rounded-lg p-2.5 border border-white/10">
+          <label class="block text-emerald-200 font-medium mb-1">Kaprodi S1 PBA (Auditee)</label>
+          <input type="text" id="meta-kaprodi" onchange="updateMeta()" class="w-full bg-brand-950/60 text-white rounded px-2 py-1 border border-white/20 focus:outline-none focus:border-gold-400 font-semibold" value="Ketua Prodi S1 PBA" />
+        </div>
+        <div class="bg-white/10 rounded-lg p-2.5 border border-white/10">
+          <label class="block text-emerald-200 font-medium mb-1">Status Dokumen Audit</label>
+          <select id="meta-status" onchange="updateMeta()" class="w-full bg-brand-950/80 text-gold-300 rounded px-2 py-1 border border-white/20 focus:outline-none focus:border-gold-400 font-bold">
+            <option value="Draft Desk Evaluation">Draft Desk Evaluation</option>
+            <option value="Verifikasi Lapangan (AMI)" selected>Verifikasi Lapangan (AMI)</option>
+            <option value="Finalisasi Bahan RTM">Finalisasi Bahan RTM</option>
+            <option value="Disahkan RTM">Disahkan RTM</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center space-x-1 overflow-x-auto py-2.5" id="main-tabs">
+        <button onclick="switchMainTab('ringkasan')" id="tab-btn-ringkasan" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-brand-900 text-white shadow-sm">
+          <i class="fa-solid fa-chart-pie"></i> 00_Ringkasan Eksekutif
+        </button>
+        <button onclick="switchMainTab('lembar-kerja')" id="tab-btn-lembar-kerja" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-table-list"></i> Lembar Kerja 9 Kriteria LAMDIK
+        </button>
+        <button onclick="switchMainTab('rtl-rtm')" id="tab-btn-rtl-rtm" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-triangle-exclamation text-red-500"></i> Temuan, Pengendalian Problematika &amp; RTL RTM
+          <span id="badge-temuan-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-red-100 text-red-700 font-bold">0</span>
+        </button>
+        <button onclick="switchMainTab('panduan')" id="tab-btn-panduan" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-book-open-reader text-brand-700"></i> Panduan Sinkronisasi &amp; Embed Google Sites
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: 00_RINGKASAN EKSEKUTIF                                   -->
+    <!-- =================================================================== -->
+    <section id="section-ringkasan" class="space-y-6">
+      <!-- KPI Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        <!-- Total Elemen -->
+        <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Elemen</span>
+            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-list-check"></i></span>
+          </div>
+          <div class="mt-3">
+            <div class="text-2xl font-extrabold text-slate-800" id="kpi-total">0</div>
+            <p class="text-xs text-slate-500 mt-0.5">Indikator LAMDIK IAPSK 3.0</p>
+          </div>
+        </div>
+
+        <!-- Melampaui Target Unggul -->
+        <div class="bg-white rounded-xl p-4 border-l-4 border-emerald-500 border-y border-r border-slate-200 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Melampaui Unggul</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-star"></i></span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-emerald-700" id="kpi-melampaui">0</span>
+              <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800" id="kpi-melampaui-pct">0%</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Praktik Baik / Best Practice</p>
+          </div>
+        </div>
+
+        <!-- Mencapai Target Unggul -->
+        <div class="bg-white rounded-xl p-4 border-l-4 border-blue-500 border-y border-r border-slate-200 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-700">Mencapai Unggul</span>
+            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-blue-700" id="kpi-unggul">0</span>
+              <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800" id="kpi-unggul-pct">0%</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Memenuhi Standar Unggul</p>
+          </div>
+        </div>
+
+        <!-- Mencapai Target Terakreditasi -->
+        <div class="bg-white rounded-xl p-4 border-l-4 border-amber-400 border-y border-r border-slate-200 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">Terakreditasi (Min)</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-check"></i></span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-amber-700" id="kpi-terakreditasi">0</span>
+              <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800" id="kpi-terakreditasi-pct">0%</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Perlu Peningkatan ke Unggul</p>
+          </div>
+        </div>
+
+        <!-- Tidak Mencapai Target (Temuan) -->
+        <div class="bg-white rounded-xl p-4 border-l-4 border-red-500 border-y border-r border-slate-200 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-red-700">Tidak Mencapai</span>
+            <span class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-red-700" id="kpi-tidak">0</span>
+              <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-red-100 text-red-800" id="kpi-tidak-pct">0%</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Temuan Mayor/Minor (Wajib RTL)</p>
+          </div>
+        </div>
+
+        <!-- Proyeksi Predikat LAMDIK -->
+        <div class="bg-gradient-to-br from-brand-900 to-brand-800 text-white rounded-xl p-4 border border-brand-700 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gold-300">Proyeksi LAMDIK</span>
+            <span class="w-8 h-8 rounded-lg bg-white/10 text-gold-400 flex items-center justify-center"><i class="fa-solid fa-medal"></i></span>
+          </div>
+          <div class="mt-3">
+            <div class="text-lg sm:text-xl font-extrabold text-white leading-tight" id="kpi-predikat">BAIK SEKALI</div>
+            <p class="text-xs text-emerald-200 mt-1">Indeks Capaian: <span id="kpi-skor" class="font-bold text-gold-300">0.00</span> / 4.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Bar Chart per Kriteria 1-9 -->
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 border border-slate-200 card-shadow">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Distribusi Capaian per Kriteria LAMDIK (Kriteria 1 – 9)</h2>
+              <p class="text-xs text-slate-500">Perbandingan status ketercapaian standar pada setiap kriteria IAPSK 3.0 Prodi PBA</p>
+            </div>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 self-start">Real-time Audit</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="kriteriaBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Doughnut Chart Overall -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 card-shadow flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Proporsi Status Keseluruhan</h2>
+            <p class="text-xs text-slate-500">Persentase kesiapan dokumen &amp; kinerja Prodi S1 PBA</p>
+          </div>
+          <div class="relative h-56 w-full my-2 flex items-center justify-center">
+            <canvas id="statusDoughnutChart"></canvas>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/80 text-xs text-slate-600">
+            <div class="flex items-center justify-between font-semibold text-slate-800 mb-1">
+              <span>Kepatuhan Standar Minimal:</span>
+              <span id="summary-compliance-rate" class="text-brand-700 font-bold">0%</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Butir yang berstatus minimal "Mencapai Target Terakreditasi" atau lebih tinggi.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Matrix Recap Table per Kriteria 1-9 -->
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Matriks Rekapitulasi Audit per Kriteria LAMDIK IAPSK 3.0</h2>
+            <p class="text-xs text-slate-500">Klik pada baris kriteria untuk langsung membuka lembar kerja audit kriteria tersebut</p>
+          </div>
+          <button onclick="switchMainTab('lembar-kerja')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 flex items-center gap-1 self-start sm:self-auto no-print">
+            Buka Semua Lembar Kerja <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="overflow-x-auto table-container">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs uppercase tracking-wider">
+                <th class="py-3 px-4 font-bold">Kriteria LAMDIK (IAPSK 3.0)</th>
+                <th class="py-3 px-3 text-center font-bold">Jml Butir</th>
+                <th class="py-3 px-3 text-center font-bold text-emerald-700">Melampaui Unggul</th>
+                <th class="py-3 px-3 text-center font-bold text-blue-700">Mencapai Unggul</th>
+                <th class="py-3 px-3 text-center font-bold text-amber-700">Terakreditasi</th>
+                <th class="py-3 px-3 text-center font-bold text-red-700">Tidak Mencapai</th>
+                <th class="py-3 px-4 font-bold w-44">Tingkat Ketercapaian</th>
+              </tr>
+            </thead>
+            <tbody id="recap-matrix-body" class="divide-y divide-slate-200">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: LEMBAR KERJA AUDIT 9 KRITERIA LAMDIK                     -->
+    <!-- =================================================================== -->
+    <section id="section-lembar-kerja" class="hidden space-y-5">
+      <!-- Filter & Criteria Pills Bar -->
+      <div class="bg-white rounded-xl p-4 border border-slate-200 card-shadow space-y-4 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Lembar Kerja Audit Mutu Internal — Prodi S1 Pendidikan Bahasa Arab (PBA)</h2>
+            <p class="text-xs text-slate-500">Pilih kriteria LAMDIK di bawah ini, isi realisasi/temuan lapangan, tautan eviden Google Drive, status capaian, dan RTL.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openAddModal()" class="px-3.5 py-2 rounded-lg bg-brand-800 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Tambah Sub-Indikator Custom
+            </button>
+          </div>
+        </div>
+
+        <!-- 9 Criteria Quick Selector Pills -->
+        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100" id="kriteria-pills">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Search & Status Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div class="relative sm:col-span-2">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="filter-search" oninput="renderAuditTable()" placeholder="Cari kode butir (misal K4.1), deskriptor, rujukan tabel DKPS, atau catatan temuan..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
+          </div>
+          <div>
+            <select id="filter-status" onchange="renderAuditTable()" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-600 font-medium text-slate-700">
+              <option value="ALL">Semua Status Capaian</option>
+              <option value="melampaui target unggul">★ Melampaui Target Unggul</option>
+              <option value="mencapai target unggul">✓ Mencapai Target Unggul</option>
+              <option value="mencapai target terakreditasi">• Mencapai Target Terakreditasi</option>
+              <option value="Tidak mencapai target">⚠ Tidak Mencapai Target (Temuan)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Criteria Banner Info -->
+      <div id="active-kriteria-banner" class="bg-brand-50 border border-brand-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-700" id="banner-kriteria-tag">Semua Kriteria LAMDIK (K1 – K9)</span>
+          <h3 class="text-sm sm:text-base font-bold text-brand-950 mt-0.5" id="banner-kriteria-title">Seluruh Elemen Penilaian Akreditasi Program Studi Kependidikan (IAPSK 3.0) — S1 PBA</h3>
+        </div>
+        <div class="text-xs text-brand-800 font-medium shrink-0">
+          Menampilkan <span id="visible-count" class="font-bold">0</span> butir indikator
+        </div>
+      </div>
+
+      <!-- Main Audit Table -->
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+        <div class="overflow-x-auto table-container">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-brand-950 text-white uppercase tracking-wider text-[11px]">
+                <th class="py-3.5 px-3 font-bold w-20">Kode</th>
+                <th class="py-3.5 px-3 font-bold min-w-[240px]">Aspek &amp; Deskriptor Penilaian (LAMDIK IAPSK 3.0)</th>
+                <th class="py-3.5 px-3 font-bold min-w-[170px]">Rujukan DKPS &amp; Eviden Wajib</th>
+                <th class="py-3.5 px-3 font-bold min-w-[160px]">Target Terakreditasi (Min)</th>
+                <th class="py-3.5 px-3 font-bold min-w-[170px]">Target Unggul (Standar STAIIS)</th>
+                <th class="py-3.5 px-3 font-bold min-w-[210px]">Realisasi / Hasil Audit</th>
+                <th class="py-3.5 px-3 font-bold min-w-[160px]">Tautan Eviden (Drive)</th>
+                <th class="py-3.5 px-3 font-bold min-w-[185px]">Status Capaian</th>
+                <th class="py-3.5 px-3 font-bold min-w-[230px]">
+                  Pengendalian Problematika<br/>
+                  <span class="arabic-text text-gold-300 font-normal text-xs">(السيطرة على الاشكاليات)</span> &amp; RTL
+                </th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body" class="divide-y divide-slate-200">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: TEMUAN, PENGENDALIAN PROBLEMATIKA & RTL RTM              -->
+    <!-- =================================================================== -->
+    <section id="section-rtl-rtm" class="hidden space-y-5">
+      <div class="bg-white rounded-xl p-5 border border-slate-200 card-shadow">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800">Otomatis dari Lembar Kerja</span>
+              <span class="arabic-text text-base font-bold text-brand-800">السيطرة على الاشكاليات وخطة التحسين</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-800 mt-1">Daftar Temuan AMI, Pengendalian Problematika &amp; Rencana Tindak Lanjut (RTL) RTM</h2>
+            <p class="text-xs text-slate-500">Menarik otomatis seluruh indikator yang berstatus <strong>"Tidak mencapai target"</strong> untuk dibahas dalam Rapat Tinjauan Manajemen (RTM).</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-100 px-3 py-2 rounded-lg cursor-pointer">
+              <input type="checkbox" id="toggle-include-min" onchange="renderRTLTable()" class="rounded text-brand-700 focus:ring-brand-600" />
+              Sertakan status "Terakreditasi" (untuk akselerasi ke Unggul)
+            </label>
+          </div>
+        </div>
+
+        <!-- RTL Table -->
+        <div class="overflow-x-auto table-container mt-4">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-800 text-white uppercase tracking-wider text-[11px]">
+                <th class="py-3 px-3 font-bold w-20">Kode</th>
+                <th class="py-3 px-3 font-bold w-40">Kriteria LAMDIK</th>
+                <th class="py-3 px-3 font-bold min-w-[200px]">Uraian Temuan / Kesenjangan</th>
+                <th class="py-3 px-3 font-bold w-40">Status Saat Ini</th>
+                <th class="py-3 px-3 font-bold min-w-[220px]">Akar Masalah &amp; Rencana Tindak Lanjut (RTL)</th>
+                <th class="py-3 px-3 font-bold w-44">Penanggung Jawab (PIC)</th>
+                <th class="py-3 px-3 font-bold w-36">Target Waktu</th>
+                <th class="py-3 px-3 font-bold w-36">Status RTL</th>
+              </tr>
+            </thead>
+            <tbody id="rtl-table-body" class="divide-y divide-slate-200">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Official Signature Block for Print / Berita Acara -->
+        <div class="mt-8 pt-6 border-t border-slate-300 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center text-xs text-slate-700">
+          <div>
+            <p class="font-medium">Mengetahui,</p>
+            <p class="font-bold text-slate-900">Ketua LPM STAI Imam Syafi'i Cianjur</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline text-slate-900" id="sign-ketua-lpm">Musyfiq Amrullah, Lc., M.Si.</p>
+          </div>
+          <div>
+            <p class="font-medium">Auditee,</p>
+            <p class="font-bold text-slate-900">Ketua Program Studi S1 PBA</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline text-slate-900" id="sign-kaprodi">Ketua Prodi S1 PBA</p>
+          </div>
+          <div>
+            <p class="font-medium">Disahkan dalam RTM oleh,</p>
+            <p class="font-bold text-slate-900">Ketua STAI Imam Syafi'i Cianjur</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline text-slate-900">Pimpinan STAI Imam Syafi'i</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: PANDUAN SINKRONISASI & EMBED GOOGLE SITES                -->
+    <!-- =================================================================== -->
+    <section id="section-panduan" class="hidden space-y-5">
+      <div class="bg-white rounded-xl p-6 border border-slate-200 card-shadow space-y-5">
+        <div class="border-b border-slate-200 pb-4">
+          <h2 class="text-lg font-bold text-slate-800">Arsitektur Integrasi 3 Instrumen Sistem AMI LPM STAI Imam Syafi'i Cianjur</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Penyelarasan cara kerja antara Instrumen PT (IAPT 4.1), Instrumen ASH (IAPS 5.1), dan Instrumen PBA (LAMDIK IAPSK 3.0) di Portal Google Sites LPM.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-brand-900 mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-building-columns text-brand-700"></i> 1. Instrumen PT (IAPT 4.1)
+            </div>
+            <p class="text-slate-600 text-xs leading-relaxed">Menggunakan <strong>6 Klaster BAN-PT</strong> (Budaya Mutu, Relevansi Pendidikan, Penelitian, PkM, Akuntabilitas, Diferensiasi Misi) untuk evaluasi kinerja tingkat UPPS/Institusi.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-brand-900 mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-scale-balanced text-brand-700"></i> 2. Instrumen ASH (IAPS 5.1)
+            </div>
+            <p class="text-slate-600 text-xs leading-relaxed">Menggunakan <strong>6 Klaster BAN-PT Sarjana</strong> yang disesuaikan dengan kekhasan Hukum Keluarga Islam (Ahwal Al-Syakhshiyyah) &amp; praktik peradilan/KUA.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div class="font-bold text-brand-900 mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-language text-brand-700"></i> 3. Instrumen PBA (LAMDIK 3.0)
+            </div>
+            <p class="text-slate-700 text-xs leading-relaxed">Menggunakan <strong>9 Kriteria asli LAMDIK (Buku 3 &amp; 4 IAPSK 3.0)</strong>, namun memakai <strong>skala 4 status baku, kolom audit, dan alur RTL RTM yang identik</strong> dengan PT &amp; ASH.</p>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-2">
+          <h3 class="font-bold text-sm flex items-center gap-2">
+            <i class="fa-solid fa-globe"></i> Cara Memasang (Embed) Aplikasi Ini ke Halaman Google Sites LPM Anda:
+          </h3>
+          <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+            <li>Buka editor halaman Google Sites LPM Anda (<code class="bg-amber-100 px-1.5 py-0.5 rounded">sites.google.com/...</code>).</li>
+            <li>Pada panel kanan pilih menu <strong>Sisipkan (Insert) &rarr; Sematkan (Embed) &rarr; Sematkan Kode (Embed Code)</strong>.</li>
+            <li>Salin seluruh kode HTML aplikasi ini, tempelkan ke kotak <em>Embed Code</em>, lalu klik <strong>Berikutnya &rarr; Sisipkan</strong>.</li>
+            <li>Tarik batas lebar bingkai di Google Sites hingga penuh (<em>Full Width</em>) agar tampilan tabel audit dan grafik tampil optimal.</li>
+            <li>Gunakan tombol <strong>"Export Excel/CSV"</strong> setelah selesai audit untuk menyimpan arsip fisik ke folder Google Drive <em>"Audit Mutu Internal (AMI) &rarr; Prodi PBA"</em>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Add Custom Indicator -->
+  <div id="modal-add" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-base font-bold text-slate-800">Tambah Sub-Indikator Audit Prodi PBA</h3>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kriteria LAMDIK</label>
+            <select id="new-kriteria" class="w-full rounded-lg border border-slate-300 px-2.5 py-2">
+              <option value="K1">Kriteria 1: VMTS</option>
+              <option value="K2">Kriteria 2: Tata Pamong &amp; Kerjasama</option>
+              <option value="K3">Kriteria 3: Mahasiswa</option>
+              <option value="K4">Kriteria 4: Sumber Daya Manusia</option>
+              <option value="K5">Kriteria 5: Keuangan &amp; Sarpras</option>
+              <option value="K6">Kriteria 6: Pendidikan</option>
+              <option value="K7">Kriteria 7: Penelitian</option>
+              <option value="K8">Kriteria 8: Pengabdian (PkM)</option>
+              <option value="K9">Kriteria 9: Luaran &amp; Capaian</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kode Elemen</label>
+            <input type="text" id="new-kode" placeholder="Misal: K6.6" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Aspek &amp; Deskriptor Penilaian</label>
+          <textarea id="new-aspek" rows="2" placeholder="Uraian indikator penilaian..." class="w-full rounded-lg border border-slate-300 px-2.5 py-2"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Rujukan DKPS &amp; Eviden Wajib</label>
+          <input type="text" id="new-rujukan" placeholder="Misal: Tabel DKPS 15, SK Rektor, Laporan..." class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Target Terakreditasi (Min)</label>
+            <input type="text" id="new-target-min" placeholder="Standar minimal LAMDIK" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Target Unggul (STAIIS)</label>
+            <input type="text" id="new-target-unggul" placeholder="Standar Unggul / Melampaui" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+        <button onclick="closeAddModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">Batal</button>
+        <button onclick="saveNewIndicator()" class="px-4 py-2 rounded-lg bg-brand-800 text-white text-xs font-semibold hover:bg-brand-700">Tambahkan ke Lembar Kerja</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reset Confirmation -->
+  <div id="modal-reset" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-red-600">
+        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Reset Data Lembar Audit PBA?</h3>
+          <p class="text-xs text-slate-500">Semua perubahan lokal akan dikembalikan ke data template default LAMDIK IAPSK 3.0.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">Batal</button>
+        <button onclick="confirmResetData()" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">Ya, Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>
+        &copy; 2026 <strong>Lembaga Penjaminan Mutu (LPM) — STAI Imam Syafi'i Cianjur</strong>. Sistem Audit Mutu Internal Terintegrasi (IAPT • IAPS ASH • LAMDIK PBA).
+      </div>
+      <div class="text-slate-400">
+        Penyimpanan Lokal Otomatis Aktif <i class="fa-solid fa-circle-check text-emerald-500 ml-1"></i>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. MASTER METADATA KRITERIA LAMDIK IAPSK 3.0 (9 KRITERIA)
+    const KRITERIA_LIST = [
+      { id: 'K1', code: 'Kriteria 1', name: 'Visi, Misi, Tujuan, dan Strategi (VMTS)' },
+      { id: 'K2', code: 'Kriteria 2', name: 'Tata Pamong, Tata Kelola, dan Kerjasama' },
+      { id: 'K3', code: 'Kriteria 3', name: 'Mahasiswa' },
+      { id: 'K4', code: 'Kriteria 4', name: 'Sumber Daya Manusia (DTPS & Tendik)' },
+      { id: 'K5', code: 'Kriteria 5', name: 'Keuangan, Sarana, dan Prasarana' },
+      { id: 'K6', code: 'Kriteria 6', name: 'Pendidikan (Kurikulum OBE & Pembelajaran PBA)' },
+      { id: 'K7', code: 'Kriteria 7', name: 'Penelitian' },
+      { id: 'K8', code: 'Kriteria 8', name: 'Pengabdian kepada Masyarakat (PkM)' },
+      { id: 'K9', code: 'Kriteria 9', name: 'Luaran dan Capaian Tridharma' }
+    ];
+
+    // 2. DEFAULT DATA LEMBAR KERJA AUDIT PRODI S1 PBA (LAMDIK IAPSK 3.0 BUKU 3 & 4)
+    const DEFAULT_INDICATORS = [
+      // KRITERIA 1: VMTS
+      {
+        id: 'K1.1', kriteria: 'K1',
+        aspek: 'Kesesuaian Visi Keilmuan (Scientific Vision) & Tujuan Program Studi S1 PBA dengan VMTS UPPS/STAIIS serta kejelasan arah pengembangan pendidikan bahasa Arab.',
+        rujukan: 'Dokumen Renstra UPPS & Prodi PBA, SK Penetapan Visi Keilmuan PBA, Berita Acara Lokakarya VMTS.',
+        targetMin: 'Visi keilmuan PS selaras dengan VMTS UPPS dan melibatkan pemangku kepentingan internal.',
+        targetUnggul: 'Visi keilmuan PS sangat spesifik (inovasi pembelajaran bahasa Arab berbasis turats & teknologi), melibatkan pemangku kepentingan internal & eksternal.',
+        realisasi: 'Visi Keilmuan Prodi PBA telah ditetapkan melalui lokakarya yang melibatkan pakar IMLA, alumni, dan pimpinan pesantren/madrasah.',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Pertahankan konsistensi implementasi visi keilmuan dalam setiap revisi RPS semester gasal/genap.',
+        pic: 'Kaprodi S1 PBA', targetWaktu: '2026-12-30', statusRtl: 'Selesai / Berjalan'
+      },
+      {
+        id: 'K1.2', kriteria: 'K1',
+        aspek: 'Mekanisme sosialisasi, pemahaman sivitas akademika (dosen, tendik, mahasiswa PBA), dan evaluasi ketercapaian strategi pencapaian VMTS.',
+        rujukan: 'Laporan Survei Pemahaman VMTS Prodi PBA (TS-2 s.d. TS), Media Sosialisasi (Website/Banner/Pedoman Akademik).',
+        targetMin: 'Tersedia bukti sosialisasi VMTS dan survei pemahaman dengan tingkat pemahaman >= 75%.',
+        targetUnggul: 'Tingkat pemahaman sivitas >= 90%, didukung laporan evaluasi capaian Renstra tahunan dan tindak lanjutnya.',
+        realisasi: 'Survei pemahaman VMTS menunjukkan skor 88,5% pada mahasiswa dan dosen PBA; sosialisasi rutin saat PBAK.',
+        link: '',
+        status: 'mencapai target terakreditasi',
+        rtl: 'Tingkatkan sosialisasi berbasis infografis dwibahasa (Arab-Indonesia) di ruang kuliah & portal mahasiswa untuk mencapai >= 90%.',
+        pic: 'Kaprodi PBA & GKM', targetWaktu: '2027-01-30', statusRtl: 'Dalam Proses'
+      },
+
+      // KRITERIA 2: TATA PAMONG, TATA KELOLA & KERJASAMA
+      {
+        id: 'K2.1', kriteria: 'K2',
+        aspek: 'Perwujudan Good Governance (kredibel, transparan, akuntabel, bertanggung jawab, adil) serta efektivitas kepemimpinan operasional, organisasional, dan publik Kaprodi PBA.',
+        rujukan: 'Statuta STAIIS, OTK, SK Pengangkatan Kaprodi PBA, Laporan Kinerja Tahunan Prodi PBA.',
+        targetMin: 'Sistem tata pamong berjalan sesuai OTK dan didukung dokumen formal lengkap.',
+        targetUnggul: 'Tata pamong sangat efektif, memiliki bukti kepemimpinan publik Kaprodi PBA di tingkat nasional/internasional (misal pengurus IMLA/asosiasi).',
+        realisasi: 'Struktur organisasi dan tupoksi Kaprodi serta Sekretaris Prodi PBA terdokumentasi lengkap dalam OTK dan SOP.',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Dorong keterlibatan aktif Kaprodi dalam forum asosiasi Prodi PBA nasional (PPBA/IMLA).',
+        pic: 'Kaprodi S1 PBA', targetWaktu: '2027-02-15', statusRtl: 'Selesai / Berjalan'
+      },
+      {
+        id: 'K2.2', kriteria: 'K2',
+        aspek: 'Implementasi Sistem Penjaminan Mutu Internal (SPMI) siklus PPEPP di tingkat Prodi PBA serta pengendalian risiko/problematika (السيطرة على الاشكاليات).',
+        rujukan: 'Dokumen SPMI (Kebijakan, Manual, Standar, Formulir), Laporan AMI PBA, Notulensi RTM, Risk Register Prodi.',
+        targetMin: 'Terlaksananya siklus PPEPP (minimal P-P-E) secara berkala setiap tahun.',
+        targetUnggul: 'Terlaksananya siklus PPEPP lengkap (hingga Pengendalian & Peningkatan) dengan rekam jejak RTM dan penurunan temuan berulang.',
+        realisasi: 'AMI dilaksanakan rutin oleh LPM dan ditindaklanjuti dalam RTM institusi dengan matriks pengendalian problematika.',
+        link: '',
+        status: 'melampaui target unggul',
+        rtl: 'Jadikan format lembar audit PBA berbasis risiko sebagai model baku bagi seluruh unit di STAIIS.',
+        pic: 'LPM & GKM PBA', targetWaktu: '2026-12-15', statusRtl: 'Selesai / Berjalan'
+      },
+      {
+        id: 'K2.3', kriteria: 'K2',
+        aspek: 'Kerjasama tridharma (pendidikan, penelitian, PkM) tingkat internasional, nasional, dan wilayah/lokal yang relevan dengan bidang Pendidikan Bahasa Arab.',
+        rujukan: 'Tabel DKPS 1 (Kerjasama Tridharma), Dokumen MoU, MoA, IA (Implementation Arrangement), dan Laporan Hasil Kerjasama.',
+        targetMin: 'Memiliki kerjasama aktif tingkat lokal/nasional dengan bukti IA yang relevan dengan PS PBA.',
+        targetUnggul: 'Memiliki kerjasama aktif tingkat internasional (Timur Tengah/ASEAN), nasional, dan mitra madrasah/pesantren dengan dampak terukur.',
+        realisasi: 'Kerjasama nasional dan lokal (madrasah/pesantren mitra PPL) berjalan baik, namun MoA/IA aktif tingkat internasional khusus PBA baru 1 dokumen.',
+        link: '',
+        status: 'Tidak mencapai target',
+        rtl: 'Akar masalah: Belum optimalnya realisasi IA pasca-MoU dengan kampus luar negeri. RTL: Eksekusi IA visiting lecture & joint seminar dengan mitra kampus Timur Tengah/ASEAN.',
+        pic: 'Kaprodi PBA & Bagian Kerjasama', targetWaktu: '2027-03-01', statusRtl: 'Belum Mulai'
+      },
+
+      // KRITERIA 3: MAHASISWA
+      {
+        id: 'K3.1', kriteria: 'K3',
+        aspek: 'Sistem rekrutmen dan seleksi calon mahasiswa baru Prodi S1 PBA (kualitas input, keketatan pendaftar vs diterima, dan pemerataan asal daerah).',
+        rujukan: 'Tabel DKPS 2 (Seleksi Mahasiswa Baru), Pedoman PMB STAIIS, Laporan Hasil Ujian Masuk (Tes Potensi & Kemampuan Dasar Bahasa Arab).',
+        targetMin: 'Sistem seleksi terdokumentasi dan konsisten dilaksanakan dengan rasio pendaftar >= 1:1,5.',
+        targetUnggul: 'Rasio keketatan pendaftar tinggi (>= 1:3), instrumen tes terstandar (tes bahasa Arab & wawancara), serta asal daerah beragam.',
+        realisasi: 'Rasio pendaftar terhadap mahasiswa baru PBA tahun TS sebesar 1:2,1 melalui jalur reguler dan beasiswa tahfidz/pesantren.',
+        link: '',
+        status: 'mencapai target terakreditasi',
+        rtl: 'Perluas promosi PMB PBA ke MA/Pesantren unggulan se-Jawa Barat & Jabodetabek untuk meningkatkan rasio keketatan.',
+        pic: 'Panitia PMB & Kaprodi PBA', targetWaktu: '2027-02-28', statusRtl: 'Dalam Proses'
+      },
+      {
+        id: 'K3.2', kriteria: 'K3',
+        aspek: 'Layanan kemahasiswaan (penalaran/minat bakat, kesejahteraan/beasiswa, bimbingan karier, dan pembinaan lingkungan berbahasa Arab / Bi\'ah Lughawiyah).',
+        rujukan: 'SK Program Bi\'ah Lughawiyah, Laporan Kegiatan HMPS PBA, Data Penerima Beasiswa, Bukti Layanan Konseling & Karier.',
+        targetMin: 'Tersedia layanan kemahasiswaan dasar dan terlaksana secara rutin.',
+        targetUnggul: 'Layanan kemahasiswaan sangat komprehensif, didukung program unggulan Bi\'ah Lughawiyah / Klub Debat & Kaligrafi Arab yang aktif.',
+        realisasi: 'Program Bi\'ah Lughawiyah harian dan klub debat bahasa Arab aktif berjalan di bawah bimbingan dosen PBA.',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Dokumentasikan seluruh sertifikat dan laporan kegiatan HMPS PBA dalam repositori digital terpadu.',
+        pic: 'Waket III & Pembina HMPS PBA', targetWaktu: '2027-01-15', statusRtl: 'Selesai / Berjalan'
+      },
+
+      // KRITERIA 4: SUMBER DAYA MANUSIA
+      {
+        id: 'K4.1', kriteria: 'K4',
+        aspek: 'Kecukupan jumlah Dosen Tetap Program Studi (DTPS) yang memiliki bidang keahlian sesuai kompetensi inti Prodi S1 Pendidikan Bahasa Arab (minimal 5 DTPS).',
+        rujukan: 'Tabel DKPS 3 (Profil DTPS), SK Pengangkatan Dosen Tetap, Ijazah S2/S3 (PBA / Bahasa & Sastra Arab), Data PD-Dikti.',
+        targetMin: 'Jumlah DTPS >= 5 orang dengan kualifikasi minimal S2 linier Pendidikan Bahasa Arab / Bahasa Arab.',
+        targetUnggul: 'Jumlah DTPS >= 6 orang dengan >= 30% berkualifikasi Doktor (S3) linier Pendidikan Bahasa Arab / Linguistik Arab.',
+        realisasi: 'Terdapat 6 DTPS homebase PBA berkualifikasi S2 linier, namun persentase dosen berkualifikasi Doktor (S3) masih 16,7% (1 orang, 2 sedang studi lanjut).',
+        link: '',
+        status: 'mencapai target terakreditasi',
+        rtl: 'Monitor percepatan penyelesaian studi S3 bagi 2 DTPS PBA yang sedang menempuh program doktoral.',
+        pic: 'Waket II & Kaprodi PBA', targetWaktu: '2027-06-30', statusRtl: 'Dalam Proses'
+      },
+      {
+        id: 'K4.2', kriteria: 'K4',
+        aspek: 'Jabatan Fungsional Akademik (JFA) dan Sertifikasi Pendidik (Serdos) DTPS Prodi PBA.',
+        rujukan: 'Tabel DKPS 3, SK JFA (Asisten Ahli, Lektor, Lektor Kepala, Guru Besar), Sertifikat Pendidik Profesional.',
+        targetMin: 'Minimal 50% DTPS memiliki JFA (minimal Asisten Ahli) dan >= 20% bersertifikat pendidik.',
+        targetUnggul: 'Minimal 70% DTPS memiliki JFA Lektor / Lektor Kepala / GB dan >= 60% memiliki Sertifikat Pendidik.',
+        realisasi: '66,7% DTPS sudah memiliki JFA (Lektor & Asisten Ahli), namun persentase Serdos DTPS PBA baru mencapai 33,3%.',
+        link: '',
+        status: 'Tidak mencapai target',
+        rtl: 'Akar masalah: Beberapa DTPS baru memenuhi masa kerja pengajuan Serdos. RTL: Pendampingan pengisian BKD/SISTER dan portofolio Serdos gelombang berikutnya.',
+        pic: 'Kepegawaian & LPM', targetWaktu: '2027-03-30', statusRtl: 'Dalam Proses'
+      },
+      {
+        id: 'K4.3', kriteria: 'K4',
+        aspek: 'Rasio jumlah mahasiswa aktif Prodi PBA terhadap jumlah DTPS serta Ekuivalensi Waktu Mengajar Penuh (EWMP) DTPS (12–16 SKS).',
+        rujukan: 'Tabel DKPS 4 (EWMP DTPS) & Tabel DKPS 5 (Rasio Dosen:Mahasiswa), Laporan BKD Semester Gasal/Genap.',
+        targetMin: 'Rasio DTPS:Mahasiswa <= 1:45 (rumpun agama/sosial) dan rata-rata EWMP 12–16 SKS.',
+        targetUnggul: 'Rasio DTPS:Mahasiswa ideal (1:15 s.d. 1:25) dan 100% DTPS memiliki EWMP proporsional 12–16 SKS.',
+        realisasi: 'Rasio DTPS:Mahasiswa PBA saat ini 1:22 dengan rata-rata beban EWMP 14,2 SKS per semester.',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Pertahankan distribusi SKS mengajar, penelitian, dan PkM secara merata pada setiap awal semester.',
+        pic: 'Kaprodi PBA', targetWaktu: '2027-02-01', statusRtl: 'Selesai / Berjalan'
+      },
+      {
+        id: 'K4.4', kriteria: 'K4',
+        aspek: 'Kualifikasi dan kompetensi Tenaga Kependidikan (Laboran Bahasa/Multimedia, Pustakawan, dan Staf Administrasi Akademik Prodi PBA).',
+        rujukan: 'Tabel DKPS 7 (Tenaga Kependidikan), Ijazah Tendik, Sertifikat Pelatihan/Kompetensi Laboran & Pustakawan.',
+        targetMin: 'Tersedia tenaga administrasi, pustakawan, dan pengelola lab dengan kualifikasi minimal D3/S1.',
+        targetUnggul: 'Seluruh tendik memiliki sertifikat kompetensi sesuai bidang tugasnya (pengelolaan lab bahasa & otomasi perpustakaan).',
+        realisasi: 'Staf admin dan pustakawan berkualifikasi S1, namun pengelola laboratorium bahasa belum memiliki sertifikat pelatihan laboran khusus.',
+        link: '',
+        status: 'mencapai target terakreditasi',
+        rtl: 'Ikutsertakan pengelola laboratorium bahasa dalam pelatihan pengelolaan lab multimedia/bahasa.',
+        pic: 'Waket II & Kepala Lab', targetWaktu: '2027-04-15', statusRtl: 'Belum Mulai'
+      },
+
+      // KRITERIA 5: KEUANGAN, SARANA, DAN PRASARANA
+      {
+        id: 'K5.1', kriteria: 'K5',
+        aspek: 'Kecukupan, realisasi, dan proporsi dana operasional pendidikan, penelitian, dan PkM per mahasiswa/DTPS di Prodi PBA.',
+        rujukan: 'Tabel DKPS 8 (Penggunaan Dana), RKAT STAIIS & Prodi PBA, Laporan Realisasi Anggaran.',
+        targetMin: 'Dana operasional pendidikan >= Rp 10 juta/mhs/tahun; dana penelitian >= Rp 5 juta/DTPS/tahun; PkM >= Rp 2,5 juta/DTPS/tahun.',
+        targetUnggul: 'Dana operasional >= Rp 20 juta/mhs/tahun; dana penelitian >= Rp 10 juta/DTPS/tahun; PkM >= Rp 5 juta/DTPS/tahun.',
+        realisasi: 'Alokasi dana operasional pendidikan dan hibah internal penelitian/PkM dosen PBA terpenuhi sesuai standar minimal RKAT.',
+        link: '',
+        status: 'mencapai target terakreditasi',
+        rtl: 'Dorong DTPS PBA mengajukan hibah penelitian kompetitif eksternal (Litapdimas Kemenag) untuk meningkatkan rasio dana riset.',
+        pic: 'LPPM & Kaprodi PBA', targetWaktu: '2027-03-15', statusRtl: 'Dalam Proses'
+      },
+      {
+        id: 'K5.2', kriteria: 'K5',
+        aspek: 'Ketersediaan, aksesibilitas, dan kemutakhiran sarana prasarana pembelajaran Bahasa Arab (Laboratorium Bahasa/Audio-Visual, Ruang Microteaching, Perpustakaan/Maktabah Syamilah).',
+        rujukan: 'Tabel DKPS 9 (Sarana Prasarana), Daftar Inventaris Lab Bahasa & Microteaching, Koleksi Kitab Turats & Jurnal PBA.',
+        targetMin: 'Tersedia ruang kuliah representatif, lab bahasa/multimedia, ruang microteaching, dan koleksi referensi bahasa Arab memadai.',
+        targetUnggul: 'Lab bahasa digital interaktif, ruang microteaching dilengkapi perekam audio-video untuk evaluasi keterampilan mengajar, serta akses e-journal Arab.',
+        realisasi: 'Ruang kuliah, ruang microteaching, dan perpustakaan kitab turats/Maktabah Syamilah tersedia dengan baik; perangkat headset lab bahasa perlu peremajaan 5 unit.',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Lakukan pemeliharaan berkala dan peremajaan 5 unit headset di Laboratorium Bahasa sebelum semester genap.',
+        pic: 'Bagian Sarpras & Kepala Lab', targetWaktu: '2027-01-20', statusRtl: 'Dalam Proses'
+      },
+
+      // KRITERIA 6: PENDIDIKAN
+      {
+        id: 'K6.1', kriteria: 'K6',
+        aspek: 'Keterlibatan pemangku kepentingan dalam penyusunan/peninjauan Kurikulum OBE Prodi PBA serta kesesuaian CPL dengan profil lulusan (Pendidik Bahasa Arab, Pengembang Bahan Ajar, Edulinguist).',
+        rujukan: 'Dokumen Kurikulum OBE Prodi PBA, Berita Acara Peninjauan Kurikulum, Matriks Pemetaan CPL–Bahan Kajian–Mata Kuliah.',
+        targetMin: 'Kurikulum mengacu KKNI/SN-Dikti berbasis OBE dan ditinjau minimal setiap 4–5 tahun.',
+        targetUnggul: 'Kurikulum OBE memuat kekhasan penguatan keterampilan berbahasa (Istima\', Kalam, Qira\'ah, Kitabah), turats, dan teknologi pembelajaran bahasa Arab, serta dievaluasi berkala.',
+        realisasi: 'Dokumen Kurikulum OBE Prodi PBA sudah mencakup 4 maharah lughawiyah, metodologi pembelajaran bahasa Arab mutakhir, dan media digital.',
+        link: '',
+        status: 'melampaui target unggul',
+        rtl: 'Lakukan evaluasi ketercapaian CPL berbasis portofolio mata kuliah inti pada akhir tahun akademik.',
+        pic: 'Kaprodi PBA & Tim Kurikulum', targetWaktu: '2027-05-30', statusRtl: 'Selesai / Berjalan'
+      },
+      {
+        id: 'K6.2', kriteria: 'K6',
+        aspek: 'Kualitas dan ketersediaan Rencana Pembelajaran Semester (RPS) seluruh mata kuliah PBA yang memuat metode pembelajaran aktif (Case Method / Team-Based Project) & rubrik penilaian.',
+        rujukan: 'Dokumen RPS Seluruh Mata Kuliah PBA, Laporan Monitoring Kesesuaian RPS dengan Realisasi Perkuliahan (BAP).',
+        targetMin: '100% mata kuliah memiliki RPS yang disahkan Kaprodi dan memuat deskripsi, CPMK, materi, dan penilaian.',
+        targetUnggul: '100% RPS menerapkan pendekatan SCL (Case Method/Project Based Learning), dilengkapi rubrik penilaian autentik, dan ditinjau tiap semester.',
+        realisasi: '100% mata kuliah telah memiliki RPS berformat OBE, namun 15% RPS mata kuliah kebahasaan belum melampirkan rubrik penilaian kinerja secara rinci.',
+        link: '',
+        status: 'mencapai target terakreditasi',
+        rtl: 'Lengkapi seluruh RPS dengan rubrik penilaian analitik untuk keterampilan berbicara (kalam) dan menulis (kitabah).',
+        pic: 'GKM PBA & Dosen Pengampu', targetWaktu: '2027-01-25', statusRtl: 'Dalam Proses'
+      },
+      {
+        id: 'K6.3', kriteria: 'K6',
+        aspek: 'Integrasi hasil penelitian dan PkM DTPS ke dalam mata kuliah inti Program Studi S1 PBA dalam 3 tahun terakhir.',
+        rujukan: 'Tabel DKPS 11 (Integrasi Penelitian/PkM dalam Pembelajaran), RPS & Materi Ajar yang mengutip hasil riset/PkM dosen.',
+        targetMin: 'Terdapat minimal 3 mata kuliah yang mengintegrasikan hasil penelitian/PkM DTPS.',
+        targetUnggul: 'Terdapat >= 10 mata kuliah inti PBA yang mengintegrasikan hasil penelitian/PkM DTPS dalam bentuk bahan ajar, studi kasus, atau modul.',
+        realisasi: 'Terdapat 8 mata kuliah (Metode Pembelajaran Bahasa Arab, Evaluasi Pembelajaran, Pengembangan Media, dll.) yang mengintegrasikan hasil riset/PkM DTPS PBA.',
+        link: '',
+        status: 'mencapai target terakreditasi',
+        rtl: 'Dorong seluruh DTPS PBA memasukkan minimal 1 topik hasil penelitian/PkM ke dalam RPS semester depan agar mencapai >= 10 mata kuliah.',
+        pic: 'Kaprodi PBA & LPPM', targetWaktu: '2027-02-10', statusRtl: 'Dalam Proses'
+      },
+      {
+        id: 'K6.4', kriteria: 'K6',
+        aspek: 'Pelaksanaan Pengenalan Lapangan Persekolahan (PLP) / Praktik Pengalaman Lapangan (PPL) mahasiswa PBA di Madrasah/Sekolah/Pesantren mitra beserta pembimbingannya.',
+        rujukan: 'Buku Pedoman PPL PBA, SK Penempatan Mahasiswa & DPL, Instrumen Penilaian Microteaching & PPL, Laporan Pelaksanaan PPL.',
+        targetMin: 'Tersedia pedoman PPL, pembimbingan DPL dan guru pamong terlaksana sesuai jadwal.',
+        targetUnggul: 'PPL terintegrasi dengan riset tindakan kelas (PTK) pembelajaran bahasa Arab, dibimbing DPL bersertifikat, dan menghasilkan luaran artikel/media ajar.',
+        realisasi: 'Buku Pedoman PPL PBA dan pelaksanaan di madrasah mitra berjalan sangat baik, menghasilkan perangkat ajar bahasa Arab tervalidasi guru pamong.',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Publikasikan laporan terbaik hasil PTK mahasiswa PPL ke jurnal pengabdian/pendidikan bahasa Arab.',
+        pic: 'Panitia PPL & Kaprodi PBA', targetWaktu: '2027-04-30', statusRtl: 'Selesai / Berjalan'
+      },
+
+      // KRITERIA 7: PENELITIAN
+      {
+        id: 'K7.1', kriteria: 'K7',
+        aspek: 'Kesesuaian penelitian DTPS PBA dengan Peta Jalan (Roadmap) Penelitian serta keterlibatan mahasiswa PBA dalam penelitian dosen (TS-2 s.d. TS).',
+        rujukan: 'Tabel DKPS 13 (Penelitian DTPS yang Melibatkan Mahasiswa), Renstra & Roadmap Penelitian LPPM/Prodi PBA, SK/Laporan Penelitian.',
+        targetMin: 'Minimal 25% judul penelitian DTPS melibatkan mahasiswa tugas akhir/skripsi.',
+        targetUnggul: 'Minimal 50% judul penelitian DTPS sesuai roadmap PBA dan melibatkan mahasiswa secara aktif (payung penelitian skripsi/artikel bersama).',
+        realisasi: 'Dari 12 judul penelitian DTPS PBA dalam 3 tahun terakhir, 7 judul (58,3%) telah melibatkan mahasiswa dalam pengambilan data & penyusunan skripsi.',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Pertahankan skema payung penelitian dosen-mahasiswa untuk mempercepat masa penyelesaian skripsi mahasiswa PBA.',
+        pic: 'LPPM & Kaprodi PBA', targetWaktu: '2027-03-20', statusRtl: 'Selesai / Berjalan'
+      },
+
+      // KRITERIA 8: PENGABDIAN KEPADA MASYARAKAT (PkM)
+      {
+        id: 'K8.1', kriteria: 'K8',
+        aspek: 'Relevansi kegiatan PkM DTPS PBA dengan kepakaran Pendidikan Bahasa Arab (pelatihan guru MGMP Bahasa Arab, pendampingan pembelajaran bahasa Arab pesantren) serta pelibatan mahasiswa.',
+        rujukan: 'Tabel DKPS 14 (PkM DTPS yang Melibatkan Mahasiswa), Roadmap PkM, Laporan Kegiatan PkM, Surat Keterangan Mitra.',
+        targetMin: 'Minimal 25% kegiatan PkM DTPS melibatkan mahasiswa dan sesuai bidang kepakaran PBA.',
+        targetUnggul: 'Minimal 50% kegiatan PkM DTPS berbasis kepakaran PBA, melibatkan mahasiswa, dan menghasilkan produk/modul yang diadopsi masyarakat/madrasah.',
+        realisasi: 'Pelatihan media pembelajaran bahasa Arab digital bagi guru MTs/MA di Cianjur terlaksana rutin dengan melibatkan mahasiswa HMPS PBA (55% judul melibatkan mahasiswa).',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Lengkapi berita acara serah terima produk/modul hasil PkM yang ditandatangani kepala madrasah mitra.',
+        pic: 'LPPM & Ketua Tim PkM PBA', targetWaktu: '2027-02-20', statusRtl: 'Dalam Proses'
+      },
+
+      // KRITERIA 9: LUARAN DAN CAPAIAN TRIDHARMA
+      {
+        id: 'K9.1', kriteria: 'K9',
+        aspek: 'Capaian pembelajaran lulusan yang diukur dari rata-rata Indeks Prestasi Kumulatif (IPK) lulusan Prodi S1 PBA dalam 3 tahun terakhir (TS-2 s.d. TS).',
+        rujukan: 'Tabel DKPS 16 (IPK Lulusan), Rekap Yudisium & Transkrip Nilai Lulusan PBA di SIAKAD/PD-Dikti.',
+        targetMin: 'Rata-rata IPK lulusan >= 3,00.',
+        targetUnggul: 'Rata-rata IPK lulusan >= 3,50 dengan sebaran nilai objektif berbasis rubrik OBE.',
+        realisasi: 'Rata-rata IPK lulusan Prodi S1 PBA dalam 3 tahun terakhir adalah 3,56.',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Jaga konsistensi standar evaluasi pembelajaran dan pembimbingan akademik PA.',
+        pic: 'Kaprodi PBA & Bagian Akademik', targetWaktu: '2027-06-01', statusRtl: 'Selesai / Berjalan'
+      },
+      {
+        id: 'K9.2', kriteria: 'K9',
+        aspek: 'Prestasi akademik dan non-akademik mahasiswa Prodi S1 PBA (lomba debat bahasa Arab, pidato/khitabah, kaligrafi, qira\'atul kutub, karya tulis ilmiah) tingkat wilayah, nasional, dan internasional.',
+        rujukan: 'Tabel DKPS 17 (Prestasi Akademik) & Tabel DKPS 18 (Prestasi Non-Akademik), Sertifikat Piagam Penghargaan, SK Delegasi.',
+        targetMin: 'Terdapat bukti prestasi mahasiswa tingkat lokal/wilayah dalam 3 tahun terakhir.',
+        targetUnggul: 'Terdapat prestasi mahasiswa tingkat nasional (>= 3 prestasi) dan internasional (>= 1 prestasi) pada ajang musabaqah/festival bahasa Arab.',
+        realisasi: 'Mahasiswa PBA meraih Juara 1 Debat Bahasa Arab tingkat Kopertais/Wilayah dan Juara 2 Musabaqah Qira\'atul Kutub tingkat Nasional.',
+        link: '',
+        status: 'mencapai target unggul',
+        rtl: 'Siapkan tim pembinaan khusus delegasi lomba bahasa Arab tingkat ASEAN/Internasional.',
+        pic: 'Waket III & Pembina Bakat PBA', targetWaktu: '2027-04-01', statusRtl: 'Dalam Proses'
+      },
+      {
+        id: 'K9.3', kriteria: 'K9',
+        aspek: 'Efektivitas dan produktivitas pendidikan: Rata-rata masa studi lulusan dan persentase kelulusan tepat waktu (PK1.5MTK <= 4 tahun) serta keberhasilan studi (PK2MTK).',
+        rujukan: 'Tabel DKPS 19 (Masa Studi & Kelulusan Tepat Waktu), Data Kohort Mahasiswa PBA di PD-Dikti.',
+        targetMin: 'Persentase kelulusan tepat waktu (<= 4 tahun) >= 50% dan keberhasilan studi >= 70%.',
+        targetUnggul: 'Persentase kelulusan tepat waktu (<= 4 tahun) >= 75% dan keberhasilan studi >= 85% dengan rata-rata masa studi <= 4,0 tahun.',
+        realisasi: 'Rata-rata masa studi 4,1 tahun; kelulusan tepat waktu 72% (masih 3% di bawah ambang batas unggul 75%).',
+        link: '',
+        status: 'mencapai target terakreditasi',
+        rtl: 'Percepat pengajuan judul skripsi sejak semester 6 melalui mata kuliah Metodologi Penelitian & Seminar Proposal.',
+        pic: 'Kaprodi PBA & Dosen PA', targetWaktu: '2027-03-10', statusRtl: 'Dalam Proses'
+      },
+      {
+        id: 'K9.4', kriteria: 'K9',
+        aspek: 'Pelacakan lulusan (Tracer Study): Waktu tunggu lulusan mendapatkan pekerjaan pertama (< 6 bulan) dan kesesuaian bidang kerja lulusan PBA (guru bahasa Arab, dosen, instruktur bahasa, penerjemah).',
+        rujukan: 'Tabel DKPS 20–22 (Tracer Study), Laporan Hasil Tracer Study Terpusat LPM/CDC, Bukti Kuesioner.',
+        targetMin: 'Waktu tunggu <= 12 bulan dan kesesuaian bidang kerja >= 60%.',
+        targetUnggul: 'Waktu tunggu <= 6 bulan (>= 75% lulusan) dan kesesuaian bidang kerja dengan profil lulusan PBA >= 80%.',
+        realisasi: '84% lulusan PBA terserap kerja dalam waktu < 6 bulan sebagai guru bahasa Arab di madrasah/pesantren dengan tingkat kesesuaian bidang kerja 86%.',
+        link: '',
+        status: 'melampaui target unggul',
+        rtl: 'Tingkatkan response rate pengisian tracer study alumni hingga >= 85% setiap kohort.',
+        pic: 'Tim Tracer Study & Kaprodi PBA', targetWaktu: '2027-02-25', statusRtl: 'Selesai / Berjalan'
+      },
+      {
+        id: 'K9.5', kriteria: 'K9',
+        aspek: 'Publikasi ilmiah DTPS dan mahasiswa PBA pada jurnal nasional terakreditasi (SINTA 1–6), jurnal internasional bereputasi, serta luaran HKI / buku ajar / buku ber-ISBN.',
+        rujukan: 'Tabel DKPS 24–27 (Publikasi Ilmiah, Sitasi, HKI, Buku), Tautan Artikel SINTA/Garuda/Google Scholar, Sertifikat HKI.',
+        targetMin: 'Terdapat publikasi jurnal nasional terakreditasi (SINTA) oleh DTPS dan publikasi jurnal/prosiding bersama mahasiswa.',
+        targetUnggul: 'Rasio publikasi SINTA 1–4 / internasional bereputasi tinggi, >= 20% mahasiswa memiliki publikasi sebelum lulus, dan tersedia HKI/buku ajar ber-ISBN.',
+        realisasi: 'Publikasi DTPS pada SINTA 3–5 sudah aktif (14 artikel), namun publikasi artikel jurnal yang ditulis bersama mahasiswa PBA baru mencapai 12% dari jumlah lulusan.',
+        link: '',
+        status: 'Tidak mencapai target',
+        rtl: 'Akar masalah: Belum mewajibkan draf artikel ilmiah sebagai syarat pendaftaran munaqasyah skripsi. RTL: Terbitkan kebijakan artikel berbasis skripsi terbit di jurnal prodi/nasional sebagai syarat yudisium.',
+        pic: 'Kaprodi PBA & Pengelola Jurnal', targetWaktu: '2027-01-31', statusRtl: 'Belum Mulai'
+      }
+    ];
+
+    // 3. STATE MANAGEMENT
+    const STORAGE_KEY_DATA = 'staiis_ami_pba_lamdik_data_v1';
+    const STORAGE_KEY_META = 'staiis_ami_pba_lamdik_meta_v1';
+
+    let indicatorsData = [];
+    let auditMeta = {
+      tahun: '2025/2026 (Siklus AMI V)',
+      tanggal: '2026-11-26',
+      ketuaAuditor: 'Musyfiq Amrullah, Lc., M.Si.',
+      anggotaAuditor: 'Tim Auditor LPM STAIIS',
+      kaprodi: 'Ketua Prodi S1 PBA',
+      status: 'Verifikasi Lapangan (AMI)'
+    };
+
+    let activeKriteriaFilter = 'ALL';
+    let barChartInstance = null;
+    let doughnutChartInstance = null;
+
+    // 4. INITIALIZATION
+    window.onload = function () {
+      loadFromStorage();
+      renderMetaInputs();
+      renderKriteriaPills();
+      refreshAllViews();
+    };
+
+    function loadFromStorage() {
+      try {
+        const savedData = localStorage.getItem(STORAGE_KEY_DATA);
+        const savedMeta = localStorage.getItem(STORAGE_KEY_META);
+        if (savedData) {
+          indicatorsData = JSON.parse(savedData);
+        } else {
+          indicatorsData = JSON.parse(JSON.stringify(DEFAULT_INDICATORS));
+        }
+        if (savedMeta) {
+          auditMeta = { ...auditMeta, ...JSON.parse(savedMeta) };
+        }
+      } catch (e) {
+        console.error('Error loading storage:', e);
+        indicatorsData = JSON.parse(JSON.stringify(DEFAULT_INDICATORS));
+      }
+    }
+
+    function saveAllData(showNotification = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(indicatorsData));
+        localStorage.setItem(STORAGE_KEY_META, JSON.stringify(auditMeta));
+        if (showNotification) {
+          showToast('Data lembar audit Prodi S1 PBA berhasil disimpan ke browser.', 'success');
+        }
+      } catch (e) {
+        showToast('Gagal menyimpan data lokal.', 'error');
+      }
+    }
+
+    function updateMeta() {
+      auditMeta.tahun = document.getElementById('meta-tahun').value;
+      auditMeta.tanggal = document.getElementById('meta-tanggal').value;
+      auditMeta.ketuaAuditor = document.getElementById('meta-ketua-auditor').value;
+      auditMeta.anggotaAuditor = document.getElementById('meta-anggota-auditor').value;
+      auditMeta.kaprodi = document.getElementById('meta-kaprodi').value;
+      auditMeta.status = document.getElementById('meta-status').value;
+
+      // Update signature block names
+      document.getElementById('sign-ketua-lpm').textContent = auditMeta.ketuaAuditor || 'Ketua LPM STAIIS';
+      document.getElementById('sign-kaprodi').textContent = auditMeta.kaprodi || 'Ketua Prodi S1 PBA';
+      saveAllData(false);
+    }
+
+    function renderMetaInputs() {
+      document.getElementById('meta-tahun').value = auditMeta.tahun;
+      document.getElementById('meta-tanggal').value = auditMeta.tanggal;
+      document.getElementById('meta-ketua-auditor').value = auditMeta.ketuaAuditor;
+      document.getElementById('meta-anggota-auditor').value = auditMeta.anggotaAuditor;
+      document.getElementById('meta-kaprodi').value = auditMeta.kaprodi;
+      document.getElementById('meta-status').value = auditMeta.status;
+      document.getElementById('sign-ketua-lpm').textContent = auditMeta.ketuaAuditor;
+      document.getElementById('sign-kaprodi').textContent = auditMeta.kaprodi;
+    }
+
+    // 5. NAVIGATION & TABS
+    function switchMainTab(tabName) {
+      const sections = ['ringkasan', 'lembar-kerja', 'rtl-rtm', 'panduan'];
+      sections.forEach(sec => {
+        const el = document.getElementById(`section-${sec}`);
+        const btn = document.getElementById(`tab-btn-${sec}`);
+        if (sec === tabName) {
+          el.classList.remove('hidden');
+          btn.classList.add('bg-brand-900', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          el.classList.add('hidden');
+          btn.classList.remove('bg-brand-900', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+
+      if (tabName === 'ringkasan') {
+        updateSummaryAndCharts();
+      } else if (tabName === 'lembar-kerja') {
+        renderAuditTable();
+      } else if (tabName === 'rtl-rtm') {
+        renderRTLTable();
+      }
+    }
+
+    function openKriteriaSheet(kriteriaId) {
+      activeKriteriaFilter = kriteriaId;
+      renderKriteriaPills();
+      switchMainTab('lembar-kerja');
+    }
+
+    // 6. RENDER KRITERIA FILTER PILLS
+    function renderKriteriaPills() {
+      const container = document.getElementById('kriteria-pills');
+      let html = `
+        <button onclick="setKriteriaFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          activeKriteriaFilter === 'ALL'
+            ? 'bg-brand-800 text-white shadow-sm'
+            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }">
+          Semua Kriteria (K1–K9)
+        </button>
+      `;
+
+      KRITERIA_LIST.forEach(k => {
+        const count = indicatorsData.filter(item => item.kriteria === k.id).length;
+        const isActive = activeKriteriaFilter === k.id;
+        html += `
+          <button onclick="setKriteriaFilter('${k.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
+            isActive
+              ? 'bg-brand-800 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }">
+            <span>${k.id}</span>
+            <span class="hidden md:inline font-normal opacity-90">• ${k.name.split('(')[0].trim()}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${count}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function setKriteriaFilter(kriteriaId) {
+      activeKriteriaFilter = kriteriaId;
+      renderKriteriaPills();
+      renderAuditTable();
+    }
+
+    // 7. RENDER AUDIT WORKSHEET TABLE
+    function getStatusClass(status) {
+      switch (status) {
+        case 'melampaui target unggul': return 'status-melampaui';
+        case 'mencapai target unggul': return 'status-unggul';
+        case 'mencapai target terakreditasi': return 'status-terakreditasi';
+        case 'Tidak mencapai target': return 'status-tidak';
+        default: return 'bg-white text-slate-700 border-slate-300';
+      }
+    }
+
+    function renderAuditTable() {
+      const tbody = document.getElementById('audit-table-body');
+      const searchQuery = (document.getElementById('filter-search').value || '').toLowerCase();
+      const statusFilter = document.getElementById('filter-status').value;
+
+      // Update Banner
+      const bannerTag = document.getElementById('banner-kriteria-tag');
+      const bannerTitle = document.getElementById('banner-kriteria-title');
+      if (activeKriteriaFilter === 'ALL') {
+        bannerTag.textContent = 'Semua Kriteria LAMDIK (K1 – K9)';
+        bannerTitle.textContent = 'Seluruh Elemen Penilaian Akreditasi Program Studi Kependidikan (IAPSK 3.0) — S1 PBA';
+      } else {
+        const kObj = KRITERIA_LIST.find(k => k.id === activeKriteriaFilter);
+        bannerTag.textContent = `${kObj.code} • Instrumen LAMDIK IAPSK 3.0`;
+        bannerTitle.textContent = kObj.name;
+      }
+
+      const filtered = indicatorsData.filter(item => {
+        const matchKriteria = activeKriteriaFilter === 'ALL' || item.kriteria === activeKriteriaFilter;
+        const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
+        const matchSearch =
+          item.id.toLowerCase().includes(searchQuery) ||
+          item.aspek.toLowerCase().includes(searchQuery) ||
+          item.rujukan.toLowerCase().includes(searchQuery) ||
+          (item.realisasi || '').toLowerCase().includes(searchQuery) ||
+          (item.rtl || '').toLowerCase().includes(searchQuery);
+        return matchKriteria && matchStatus && matchSearch;
+      });
+
+      document.getElementById('visible-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-10 px-4 text-center text-slate-500">
+              <i class="fa-solid fa-folder-open text-3xl text-slate-300 mb-2 block"></i>
+              Tidak ada butir indikator yang sesuai dengan filter pencarian saat ini.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      let rowsHtml = '';
+      filtered.forEach(item => {
+        const statusClass = getStatusClass(item.status);
+        const hasValidUrl = item.link && (item.link.startsWith('http://') || item.link.startsWith('https://'));
+
+        rowsHtml += `
+          <tr class="hover:bg-slate-50/90 transition align-top">
+            <td class="py-3 px-3 font-bold text-brand-900 whitespace-nowrap">
+              <span class="px-2 py-1 rounded bg-brand-50 border border-brand-200 text-xs">${escapeHtml(item.id)}</span>
+            </td>
+            <td class="py-3 px-3 text-slate-800 leading-relaxed font-medium">
+              ${escapeHtml(item.aspek)}
+            </td>
+            <td class="py-3 px-3 text-slate-600 leading-relaxed">
+              <div class="bg-slate-50 p-2 rounded border border-slate-200/80 text-[11px]">
+                ${escapeHtml(item.rujukan)}
+              </div>
+            </td>
+            <td class="py-3 px-3 text-slate-700 leading-relaxed text-[11px]">
+              ${escapeHtml(item.targetMin)}
+            </td>
+            <td class="py-3 px-3 text-brand-900 leading-relaxed text-[11px] font-medium bg-emerald-50/30">
+              ${escapeHtml(item.targetUnggul)}
+            </td>
+            <td class="py-3 px-3">
+              <textarea
+                rows="3"
+                onchange="updateItemField('${item.id}', 'realisasi', this.value)"
+                placeholder="Isi capaian / data kuantitatif / temuan..."
+                class="w-full rounded-lg border border-slate-300 p-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600 bg-white"
+              >${escapeHtml(item.realisasi || '')}</textarea>
+            </td>
+            <td class="py-3 px-3 space-y-1.5">
+              <input
+                type="url"
+                value="${escapeHtml(item.link || '')}"
+                onchange="updateItemField('${item.id}', 'link', this.value); renderAuditTable();"
+                placeholder="https://drive.google.com/..."
+                class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-[11px] text-blue-700 focus:outline-none focus:ring-2 focus:ring-brand-600"
+              />
+              ${
+                hasValidUrl
+                  ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Eviden Drive
+                    </a>`
+                  : `<span class="text-[10px] text-slate-400 italic block">Tempel tautan folder/file Drive</span>`
+              }
+            </td>
+            <td class="py-3 px-3">
+              <select
+                onchange="updateItemStatus('${item.id}', this.value)"
+                class="w-full rounded-lg border px-2.5 py-2 text-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-600 ${statusClass}"
+              >
+                <option value="melampaui target unggul" ${item.status === 'melampaui target unggul' ? 'selected' : ''}>melampaui target unggul</option>
+                <option value="mencapai target unggul" ${item.status === 'mencapai target unggul' ? 'selected' : ''}>mencapai target unggul</option>
+                <option value="mencapai target terakreditasi" ${item.status === 'mencapai target terakreditasi' ? 'selected' : ''}>mencapai target terakreditasi</option>
+                <option value="Tidak mencapai target" ${item.status === 'Tidak mencapai target' ? 'selected' : ''}>Tidak mencapai target</option>
+              </select>
+            </td>
+            <td class="py-3 px-3">
+              <textarea
+                rows="3"
+                onchange="updateItemField('${item.id}', 'rtl', this.value)"
+                placeholder="Akar masalah & Rencana Tindak Lanjut..."
+                class="w-full rounded-lg border border-slate-300 p-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600 bg-white"
+              >${escapeHtml(item.rtl || '')}</textarea>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function updateItemField(id, field, value) {
+      const idx = indicatorsData.findIndex(item => item.id === id);
+      if (idx !== -1) {
+        indicatorsData[idx][field] = value;
+        saveAllData(false);
+        updateTemuanBadge();
+      }
+    }
+
+    function updateItemStatus(id, newStatus) {
+      const idx = indicatorsData.findIndex(item => item.id === id);
+      if (idx !== -1) {
+        indicatorsData[idx].status = newStatus;
+        saveAllData(false);
+        renderAuditTable();
+        updateSummaryAndCharts();
+        updateTemuanBadge();
+      }
+    }
+
+    // 8. RENDER RTL & RTM TABLE
+    function renderRTLTable() {
+      const tbody = document.getElementById('rtl-table-body');
+      const includeMin = document.getElementById('toggle-include-min').checked;
+
+      const items = indicatorsData.filter(item => {
+        if (item.status === 'Tidak mencapai target') return true;
+        if (includeMin && item.status === 'mencapai target terakreditasi') return true;
+        return false;
+      });
+
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 px-4 text-center text-emerald-700 bg-emerald-50/50 font-medium">
+              <i class="fa-solid fa-circle-check text-2xl mb-2 block text-emerald-600"></i>
+              Alhamdulillah, tidak ada butir berstatus "Tidak mencapai target" pada penyaringan saat ini.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      let html = '';
+      items.forEach(item => {
+        const kObj = KRITERIA_LIST.find(k => k.id === item.kriteria);
+        const isCritical = item.status === 'Tidak mencapai target';
+        html += `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="py-3 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.id)}</td>
+            <td class="py-3 px-3 text-slate-600 text-[11px] font-medium">${kObj ? escapeHtml(kObj.code + ': ' + kObj.name.split('(')[0]) : item.kriteria}</td>
+            <td class="py-3 px-3 text-slate-800">
+              <div class="font-semibold mb-1">${escapeHtml(item.aspek)}</div>
+              <div class="text-[11px] text-slate-500 italic">Kondisi: ${escapeHtml(item.realisasi || '-')}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="inline-block px-2 py-1 rounded text-[11px] font-bold ${isCritical ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">
+                ${escapeHtml(item.status)}
+              </span>
+            </td>
+            <td class="py-3 px-3">
+              <textarea
+                rows="2"
+                onchange="updateItemField('${item.id}', 'rtl', this.value)"
+                class="w-full rounded border border-slate-300 p-1.5 text-xs text-slate-800"
+              >${escapeHtml(item.rtl || '')}</textarea>
+            </td>
+            <td class="py-3 px-3">
+              <input
+                type="text"
+                value="${escapeHtml(item.pic || 'Kaprodi S1 PBA')}"
+                onchange="updateItemField('${item.id}', 'pic', this.value)"
+                class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-medium"
+              />
+            </td>
+            <td class="py-3 px-3">
+              <input
+                type="date"
+                value="${escapeHtml(item.targetWaktu || '2027-02-28')}"
+                onchange="updateItemField('${item.id}', 'targetWaktu', this.value)"
+                class="w-full rounded border border-slate-300 px-2 py-1 text-xs"
+              />
+            </td>
+            <td class="py-3 px-3">
+              <select
+                onchange="updateItemField('${item.id}', 'statusRtl', this.value)"
+                class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-semibold bg-white"
+              >
+                <option value="Belum Mulai" ${item.statusRtl === 'Belum Mulai' ? 'selected' : ''}>Belum Mulai</option>
+                <option value="Dalam Proses" ${item.statusRtl === 'Dalam Proses' ? 'selected' : ''}>Dalam Proses</option>
+                <option value="Selesai / Berjalan" ${item.statusRtl === 'Selesai / Berjalan' ? 'selected' : ''}>Selesai / Berjalan</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // 9. SUMMARY KPI, MATRIX TABLE & CHARTS
+    function refreshAllViews() {
+      updateTemuanBadge();
+      updateSummaryAndCharts();
+      renderAuditTable();
+      renderRTLTable();
+    }
+
+    function updateTemuanBadge() {
+      const temuanCount = indicatorsData.filter(i => i.status === 'Tidak mencapai target').length;
+      document.getElementById('badge-temuan-count').textContent = temuanCount;
+    }
+
+    function updateSummaryAndCharts() {
+      const total = indicatorsData.length;
+      const melampaui = indicatorsData.filter(i => i.status === 'melampaui target unggul').length;
+      const unggul = indicatorsData.filter(i => i.status === 'mencapai target unggul').length;
+      const terakreditasi = indicatorsData.filter(i => i.status === 'mencapai target terakreditasi').length;
+      const tidak = indicatorsData.filter(i => i.status === 'Tidak mencapai target').length;
+
+      const pct = (val) => total > 0 ? Math.round((val / total) * 100) + '%' : '0%';
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-melampaui').textContent = melampaui;
+      document.getElementById('kpi-melampaui-pct').textContent = pct(melampaui);
+      document.getElementById('kpi-unggul').textContent = unggul;
+      document.getElementById('kpi-unggul-pct').textContent = pct(unggul);
+      document.getElementById('kpi-terakreditasi').textContent = terakreditasi;
+      document.getElementById('kpi-terakreditasi-pct').textContent = pct(terakreditasi);
+      document.getElementById('kpi-tidak').textContent = tidak;
+      document.getElementById('kpi-tidak-pct').textContent = pct(tidak);
+
+      // Weighted score approximation (Scale 0 - 4.00)
+      const totalPoints = (melampaui * 4.0) + (unggul * 3.65) + (terakreditasi * 3.05) + (tidak * 1.75);
+      const avgScore = total > 0 ? (totalPoints / total) : 0;
+      document.getElementById('kpi-skor').textContent = avgScore.toFixed(2);
+
+      let predikat = 'BELUM MEMENUHI';
+      if (tidak === 0 && avgScore >= 3.61) {
+        predikat = 'UNGGUL';
+      } else if (avgScore >= 3.01) {
+        predikat = 'BAIK SEKALI';
+      } else if (avgScore >= 2.00) {
+        predikat = 'BAIK';
+      }
+      document.getElementById('kpi-predikat').textContent = predikat;
+
+      const compliant = melampaui + unggul + terakreditasi;
+      document.getElementById('summary-compliance-rate').textContent = pct(compliant) + ` (${compliant}/${total} butir)`;
+
+      // Populate Recap Matrix Table (Kriteria 1-9)
+      const matrixBody = document.getElementById('recap-matrix-body');
+      let matrixHtml = '';
+      const barLabels = [];
+      const dataMelampaui = [];
+      const dataUnggul = [];
+      const dataTerakreditasi = [];
+      const dataTidak = [];
+
+      KRITERIA_LIST.forEach(k => {
+        const kItems = indicatorsData.filter(i => i.kriteria === k.id);
+        const kTotal = kItems.length;
+        const cMel = kItems.filter(i => i.status === 'melampaui target unggul').length;
+        const cUng = kItems.filter(i => i.status === 'mencapai target unggul').length;
+        const cTer = kItems.filter(i => i.status === 'mencapai target terakreditasi').length;
+        const cTid = kItems.filter(i => i.status === 'Tidak mencapai target').length;
+
+        barLabels.push(k.id);
+        dataMelampaui.push(cMel);
+        dataUnggul.push(cUng);
+        dataTerakreditasi.push(cTer);
+        dataTidak.push(cTid);
+
+        const kCompliantPct = kTotal > 0 ? Math.round(((cMel + cUng + cTer) / kTotal) * 100) : 0;
+
+        matrixHtml += `
+          <tr onclick="openKriteriaSheet('${k.id}')" class="hover:bg-brand-50/70 cursor-pointer transition">
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-800">${k.code}: ${escapeHtml(k.name)}</div>
+            </td>
+            <td class="py-3 px-3 text-center font-bold text-slate-700">${kTotal}</td>
+            <td class="py-3 px-3 text-center font-semibold text-emerald-700 bg-emerald-50/40">${cMel}</td>
+            <td class="py-3 px-3 text-center font-semibold text-blue-700 bg-blue-50/40">${cUng}</td>
+            <td class="py-3 px-3 text-center font-semibold text-amber-700 bg-amber-50/40">${cTer}</td>
+            <td class="py-3 px-3 text-center font-bold ${cTid > 0 ? 'text-red-700 bg-red-50' : 'text-slate-400'}">${cTid}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2">
+                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                  <div class="bg-brand-600 h-2 rounded-full" style="width: ${kCompliantPct}%"></div>
+                </div>
+                <span class="text-xs font-bold text-slate-700 w-9 text-right">${kCompliantPct}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      matrixBody.innerHTML = matrixHtml;
+
+      // Render/Update Charts
+      renderCharts(barLabels, dataMelampaui, dataUnggul, dataTerakreditasi, dataTidak, [melampaui, unggul, terakreditasi, tidak]);
+    }
+
+    function renderCharts(labels, dMel, dUng, dTer, dTid, doughnutData) {
+      const barCtx = document.getElementById('kriteriaBarChart').getContext('2d');
+      if (barChartInstance) barChartInstance.destroy();
+
+      barChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Melampaui Unggul', data: dMel, backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Mencapai Unggul', data: dUng, backgroundColor: '#3b82f6', borderRadius: 4 },
+            { label: 'Terakreditasi (Min)', data: dTer, backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'Tidak Mencapai', data: dTid, backgroundColor: '#ef4444', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+
+      const doughnutCtx = document.getElementById('statusDoughnutChart').getContext('2d');
+      if (doughnutChartInstance) doughnutChartInstance.destroy();
+
+      doughnutChartInstance = new Chart(doughnutCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Melampaui Unggul', 'Mencapai Unggul', 'Terakreditasi', 'Tidak Mencapai'],
+          datasets: [{
+            data: doughnutData,
+            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '65%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // 10. ADD CUSTOM INDICATOR MODAL
+    function openAddModal() {
+      document.getElementById('modal-add').classList.remove('hidden');
+      document.getElementById('modal-add').classList.add('flex');
+    }
+
+    function closeAddModal() {
+      document.getElementById('modal-add').classList.add('hidden');
+      document.getElementById('modal-add').classList.remove('flex');
+    }
+
+    function saveNewIndicator() {
+      const kriteria = document.getElementById('new-kriteria').value;
+      const kode = document.getElementById('new-kode').value.trim();
+      const aspek = document.getElementById('new-aspek').value.trim();
+      const rujukan = document.getElementById('new-rujukan').value.trim();
+      const targetMin = document.getElementById('new-target-min').value.trim();
+      const targetUnggul = document.getElementById('new-target-unggul').value.trim();
+
+      if (!kode || !aspek) {
+        showToast('Kode Elemen dan Aspek Penilaian wajib diisi.', 'error');
+        return;
+      }
+
+      indicatorsData.push({
+        id: kode,
+        kriteria: kriteria,
+        aspek: aspek,
+        rujukan: rujukan || 'Dokumen pendukung terkait Prodi PBA',
+        targetMin: targetMin || 'Memenuhi standar minimal LAMDIK',
+        targetUnggul: targetUnggul || 'Memenuhi standar unggul STAIIS',
+        realisasi: '',
+        link: '',
+        status: 'mencapai target terakreditasi',
+        rtl: '',
+        pic: 'Kaprodi S1 PBA',
+        targetWaktu: '2027-03-30',
+        statusRtl: 'Belum Mulai'
+      });
+
+      saveAllData(true);
+      closeAddModal();
+      renderKriteriaPills();
+      refreshAllViews();
+
+      // Clear form
+      document.getElementById('new-kode').value = '';
+      document.getElementById('new-aspek').value = '';
+      document.getElementById('new-rujukan').value = '';
+      document.getElementById('new-target-min').value = '';
+      document.getElementById('new-target-unggul').value = '';
+    }
+
+    // 11. RESET DATA MODAL
+    function openResetModal() {
+      document.getElementById('modal-reset').classList.remove('hidden');
+      document.getElementById('modal-reset').classList.add('flex');
+    }
+
+    function closeResetModal() {
+      document.getElementById('modal-reset').classList.add('hidden');
+      document.getElementById('modal-reset').classList.remove('flex');
+    }
+
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY_DATA);
+      localStorage.removeItem(STORAGE_KEY_META);
+      indicatorsData = JSON.parse(JSON.stringify(DEFAULT_INDICATORS));
+      auditMeta = {
+        tahun: '2025/2026 (Siklus AMI V)',
+        tanggal: '2026-11-26',
+        ketuaAuditor: 'Musyfiq Amrullah, Lc., M.Si.',
+        anggotaAuditor: 'Tim Auditor LPM STAIIS',
+        kaprodi: 'Ketua Prodi S1 PBA',
+        status: 'Verifikasi Lapangan (AMI)'
+      };
+      renderMetaInputs();
+      renderKriteriaPills();
+      refreshAllViews();
+      closeResetModal();
+      showToast('Data lembar audit telah di-reset ke template awal.', 'success');
+    }
+
+    // 12. EXPORT TO CSV (EXCEL COMPATIBLE WITH UTF-8 BOM)
+    function exportToCSV() {
+      const headers = [
+        'Kriteria',
+        'Kode Elemen',
+        'Aspek & Deskriptor Penilaian (LAMDIK IAPSK 3.0)',
+        'Rujukan DKPS & Eviden',
+        'Target Terakreditasi (Min)',
+        'Target Unggul (STAIIS)',
+        'Realisasi / Hasil Audit',
+        'Tautan Eviden Drive',
+        'Status Capaian',
+        'Pengendalian Problematika & RTL',
+        'PIC RTL',
+        'Target Waktu',
+        'Status RTL'
+      ];
+
+      const escapeCSV = (str) => {
+        const s = String(str || '').replace(/"/g, '""');
+        return `"${s}"`;
+      };
+
+      let csvContent = '\uFEFF'; // UTF-8 BOM for Excel
+      csvContent += `"LEMBAR KERJA AUDIT MUTU INTERNAL (AMI) - PRODI S1 PENDIDIKAN BAHASA ARAB (PBA) - LAMDIK IAPSK 3.0"\n`;
+      csvContent += `"Institusi: STAI Imam Syafi'i Cianjur","Tahun Akademik: ${auditMeta.tahun}","Tanggal Audit: ${auditMeta.tanggal}","Ketua Auditor: ${auditMeta.ketuaAuditor}","Kaprodi PBA: ${auditMeta.kaprodi}"\n\n`;
+      csvContent += headers.map(escapeCSV).join(',') + '\n';
+
+      indicatorsData.forEach(item => {
+        const kObj = KRITERIA_LIST.find(k => k.id === item.kriteria);
+        const row = [
+          kObj ? `${kObj.code}: ${kObj.name}` : item.kriteria,
+          item.id,
+          item.aspek,
+          item.rujukan,
+          item.targetMin,
+          item.targetUnggul,
+          item.realisasi,
+          item.link,
+          item.status,
+          item.rtl,
+          item.pic,
+          item.targetWaktu,
+          item.statusRtl
+        ];
+        csvContent += row.map(escapeCSV).join(',') + '\n';
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Lembar_Audit_AMI_PBA_LAMDIK_STAIIS_${auditMeta.tanggal}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('File CSV/Excel berhasil diunduh.', 'success');
+    }
+
+    // 13. UTILITIES
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-brand-900 border-emerald-500 text-white' : 'bg-red-900 border-red-400 text-white';
+      const iconClass = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-exclamation text-red-300';
+
+      toast.className = `px-4 py-3 rounded-xl shadow-lg border-l-4 flex items-center gap-2.5 text-xs font-medium transition-all duration-300 ${bgClass}`;
+      toast.innerHTML = `<i class="fa-solid ${iconClass} text-base"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>

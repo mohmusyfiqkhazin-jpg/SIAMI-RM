@@ -1,0 +1,256 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated LPM Operator or Division PJ user profile",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["ADMIN", "AUDITOR", "AUDITEE", "PIMPINAN"] },
+        "unitId": { "type": "string", "maxLength": 64 },
+        "inviteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "UnitAssignment": {
+      "title": "Division Access Assignment",
+      "description": "Pre-registered division access mapping created by Operator LPM",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "assignedUnit": {
+          "type": "string",
+          "enum": [
+            "Ketua",
+            "LPM",
+            "LPPM",
+            "Bagian Akademik",
+            "Bagian Umum (Keuangan, Sarpras & SDM)",
+            "Bagian Kemahasiswaan",
+            "Administrasi",
+            "Kepesantrenan"
+          ],
+          "maxLength": 64
+        },
+        "role": { "type": "string", "enum": ["ADMIN", "AUDITEE"], "maxLength": 20 },
+        "isActive": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "assignedUnit", "role", "isActive", "updatedBy", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "Admin Marker",
+      "description": "Server-trusted admin privilege marker document",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email"]
+    },
+    "AuditSession": {
+      "title": "Audit Session Metadata",
+      "description": "Audit cycle metadata and official auditee/auditor details per instrument",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "enum": ["STAIIS"], "maxLength": 20 },
+        "instrumentId": { "type": "string", "enum": ["IAPT", "IAPTS", "LAMDIK_PBA"], "maxLength": 20 },
+        "tahunAkademik": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tanggalAudit": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "ketuaAuditor": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "anggotaAuditor": { "type": "string", "maxLength": 250 },
+        "kaprodiAuditee": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "statusDokumen": {
+          "type": "string",
+          "enum": [
+            "Draft Desk Evaluation",
+            "Verifikasi Lapangan (AMI)",
+            "Finalisasi Bahan RTM",
+            "Disahkan RTM"
+          ],
+          "maxLength": 60
+        },
+        "cycleId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isActiveCycle": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orgId",
+        "instrumentId",
+        "tahunAkademik",
+        "tanggalAudit",
+        "ketuaAuditor",
+        "anggotaAuditor",
+        "kaprodiAuditee",
+        "statusDokumen",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AuditItem": {
+      "title": "Unified Audit Worksheet Item",
+      "description": "Individual evaluation indicator/aspect across IAPT 4.1, IAPTS 5.1 ASH, and LAMDIK 3.0 PBA",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "enum": ["STAIIS"], "maxLength": 20 },
+        "instrumentId": { "type": "string", "enum": ["IAPT", "IAPTS", "LAMDIK_PBA"], "maxLength": 20 },
+        "cycleId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isAudited": { "type": "boolean" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9._\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "groupName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "indikatorNo": { "type": "number" },
+        "indikatorJudul": { "type": "string", "maxLength": 500 },
+        "aspek": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "sumberData": { "type": "string", "maxLength": 1000 },
+        "sasaran": { "type": "string", "enum": ["Masukan", "Proses", "Luaran/Capaian", "Dampak", "Umum"], "maxLength": 40 },
+        "targetTerakreditasi": { "type": "string", "maxLength": 1000 },
+        "targetUnggul": { "type": "string", "maxLength": 1000 },
+        "targetSiklus": { "type": "string", "maxLength": 1000 },
+        "persentaseTargetAkhir": { "type": "number", "description": "Persentase ketercapaian terhadap target akhir unggul (0-100)" },
+        "pencapaianTargetAkhir": {
+          "type": "string",
+          "enum": ["", "TERCAPAI", "BELUM"],
+          "maxLength": 20
+        },
+        "keputusanRtm": {
+          "type": "string",
+          "enum": ["", "DIPERTAHANKAN", "DITINGKATKAN", "TINDAK_LANJUT_PEMENUHAN"],
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "",
+            "Tidak mencapai target",
+            "mencapai target terakreditasi",
+            "mencapai target unggul",
+            "melampaui target unggul"
+          ],
+          "maxLength": 60
+        },
+        "realisasi": { "type": "string", "maxLength": 4000 },
+        "evidenceLink": { "type": "string", "maxLength": 1000 },
+        "catatanRtl": { "type": "string", "maxLength": 4000 },
+        "pic": { "type": "string", "maxLength": 200 },
+        "targetWaktu": { "type": "string", "maxLength": 30 },
+        "statusRtl": { "type": "string", "enum": ["Belum Mulai", "Dalam Proses", "Selesai / Berjalan"], "maxLength": 40 },
+        "isCustom": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orgId",
+        "instrumentId",
+        "code",
+        "groupId",
+        "groupName",
+        "indikatorNo",
+        "indikatorJudul",
+        "aspek",
+        "sumberData",
+        "sasaran",
+        "targetTerakreditasi",
+        "targetUnggul",
+        "status",
+        "realisasi",
+        "evidenceLink",
+        "catatanRtl",
+        "pic",
+        "targetWaktu",
+        "statusRtl",
+        "isCustom",
+        "sortOrder",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "RiskItem": {
+      "title": "Risk Register Item",
+      "description": "Manajemen risiko terintegrasi per instrumen (IAPT, IA ASH, IA PBA) dan siklus audit berdasarkan dokumen Register Risiko STAIIS",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "enum": ["STAIIS"], "maxLength": 20 },
+        "instrumentId": { "type": "string", "enum": ["IAPT", "IAPTS", "LAMDIK_PBA"], "maxLength": 20 },
+        "cycleId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kodeRisiko": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9._\\-]+$" },
+        "indikatorTerkait": { "type": "string", "maxLength": 64 },
+        "kategoriRisiko": { "type": "string", "maxLength": 120 },
+        "sptTerdampak": { "type": "string", "maxLength": 200 },
+        "unitKerja": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "riskOwner": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "pernyataanRisiko": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "penyebabRisiko": { "type": "string", "maxLength": 1000 },
+        "dampakRisiko": { "type": "string", "maxLength": 1000 },
+        "pengendalianEksisting": { "type": "string", "maxLength": 2000 },
+        "kemungkinan": { "type": "number" },
+        "dampak": { "type": "number" },
+        "rencanaMitigasi": { "type": "string", "maxLength": 2000 },
+        "kemungkinanResidual": { "type": "number" },
+        "dampakResidual": { "type": "number" },
+        "pic": { "type": "string", "maxLength": 200 },
+        "targetWaktu": { "type": "string", "maxLength": 30 },
+        "statusMitigasi": { "type": "string", "enum": ["Belum Dimitigasi", "Dalam Mitigasi", "Terkendali"], "maxLength": 40 },
+        "isCustom": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orgId",
+        "instrumentId",
+        "cycleId",
+        "kodeRisiko",
+        "indikatorTerkait",
+        "unitKerja",
+        "riskOwner",
+        "pernyataanRisiko",
+        "penyebabRisiko",
+        "dampakRisiko",
+        "kemungkinan",
+        "dampak",
+        "rencanaMitigasi",
+        "kemungkinanResidual",
+        "dampakResidual",
+        "pic",
+        "targetWaktu",
+        "statusMitigasi",
+        "isCustom",
+        "sortOrder",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles isolated per owner or admin"
+    },
+    "/unitAssignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/UnitAssignment" },
+      "description": "Pre-registered Google email to PJ division mappings managed by Operator LPM"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted admin role marker documents"
+    },
+    "/auditSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AuditSession" },
+      "description": "Audit cycle metadata per instrument (IAPT, IAPTS, LAMDIK_PBA)"
+    },
+    "/auditItems/{itemId}": {
+      "schema": { "$ref": "#/entities/AuditItem" },
+      "description": "Unified audit items across the 3 AMI instruments"
+    },
+    "/riskItems/{riskId}": {
+      "schema": { "$ref": "#/entities/RiskItem" },
+      "description": "Risk register items linked to Renop & AMI instruments across IAPT, IA ASH, and IA PBA"
+    }
+  }
+}
